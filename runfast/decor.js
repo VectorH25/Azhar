@@ -35,6 +35,11 @@ function textures(TXA) {
       boutiques: boutiques.map((t, k) => S({ map: t, roughness: .6, emissiveMap: vitrines[k], emissive: 0xffffff, emissiveIntensity: 0 })), neons: neons.map(t => S({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .5, roughness: .4 })), halo: new THREE.MeshBasicMaterial({ map: halo, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, polygonOffset: true, polygonOffsetFactor: -2 }), facs: facs.map((t, k) => S({ map: t, roughness: .8, emissiveMap: facsN[k], emissive: 0xffffff, emissiveIntensity: 0 })) } };
   return T;
 }
+// --- lumière volumétrique : cônes additifs, plus denses au cœur et près de la source, visibles la nuit
+export const CONE = new THREE.ShaderMaterial({ uniforms: { uOp: { value: 0 }, uCol: { value: new THREE.Color(0xffd9a0) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: 'varying float vH; varying vec3 vN; varying vec3 vV; void main(){ vH = uv.y; vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.); vN = normalize(normalMatrix * mat3(instanceMatrix) * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform float uOp; uniform vec3 uCol; varying float vH; varying vec3 vN; varying vec3 vV; void main(){ float d = dot(normalize(vN + 1e-5), normalize(vV + 1e-5)); float f = d * d; vec3 c = uCol * f * pow(clamp(vH, 0., 1.), 1.6) * uOp; if (any(isnan(c)) || any(isinf(c))) c = vec3(0.); gl_FragColor = vec4(clamp(c, 0., 4.), 1.); }' });
+export const coneG = (r, h) => new THREE.ConeGeometry(r, h, 18, 1, true).translate(0, -h / 2, 0);
 // --- géométries utilitaires
 function cotes(w, d, y0, y1, su, sv) { // 4 faces verticales d'un pavé centré, UV en mètres / (su, sv)
   const P = [], N = [], U = [], I = []; const F = [[[-w / 2, d / 2], [w / 2, d / 2], [0, 0, 1]], [[w / 2, d / 2], [w / 2, -d / 2], [1, 0, 0]], [[w / 2, -d / 2], [-w / 2, -d / 2], [0, 0, -1]], [[-w / 2, -d / 2], [-w / 2, d / 2], [-1, 0, 0]]];
@@ -97,7 +102,8 @@ export function ville(ctx) {
   const lg = mergeGeometries([sansIndex(new THREE.CylinderGeometry(.07, .11, 7.5, 8).translate(0, 3.75, 0)), sansIndex(boite(.08, .08, 1.6, 0, 7.45, -.75)), sansIndex(boite(.36, .16, .7, 0, 7.35, -1.45))]), L = new THREE.InstancedMesh(lg, m.lampe, 500);
   const tg = boite(.3, .04, .6, 0, 7.26, -1.45), Lt = new THREE.InstancedMesh(tg, m.lampeTete, 500), M = new THREE.Matrix4(); let j = 0;
   for (let i = 0; i < N && j < 500; i += 16) for (const s of [1, -1]) { const p = TP[i], n = TN[i]; M.makeRotationY(Math.atan2(n.x * s, n.z * s)).setPosition(p.x + n.x * (HW + 3.4) * s, .14, p.z + n.z * (HW + 3.4) * s); L.setMatrixAt(j, M); Lt.setMatrixAt(j, M); j++; }
-  L.count = Lt.count = j; L.castShadow = true; piste.add(L, Lt);
+  L.count = Lt.count = j; L.castShadow = true; piste.add(L, Lt); pietons(ctx, HW + 1.2, 200);
+  const CO = new THREE.InstancedMesh(coneG(2.6, 7.1), CONE, j); for (let k = 0; k < j; k++) { L.getMatrixAt(k, M); const p = V().setFromMatrixPosition(M), dir = V(0, 0, -1).transformDirection(M); M.makeTranslation(p.x + dir.x * 1.45, 7.22, p.z + dir.z * 1.45); CO.setMatrixAt(k, M); } CO.layers.set(1); CO.renderOrder = 3; piste.add(CO);
   const H = new THREE.InstancedMesh(new THREE.PlaneGeometry(10, 10).rotateX(-Math.PI / 2), m.halo, j); for (let k = 0; k < j; k++) { L.getMatrixAt(k, M); const p = V().setFromMatrixPosition(M), dir = V(0, 0, -1).transformDirection(M); M.makeTranslation(p.x + dir.x * 1.6, .06, p.z + dir.z * 1.6); H.setMatrixAt(k, M); } H.layers.set(1); H.renderOrder = 2; piste.add(H);
   ctx.nuit = n => { m.lampeTete.emissiveIntensity = n ? 9 : 0; m.halo.opacity = n ? .55 : 0; m.boutiques.forEach(b => b.emissiveIntensity = n ? .32 : 0); m.neons.forEach(b => b.emissiveIntensity = n ? 7 : .5); m.facs.forEach(f => { f.color.setScalar(n ? .5 : 1); f.emissiveIntensity = n ? 2.2 : 0; }); };
 }
@@ -133,10 +139,21 @@ export function arbres(ctx, n = 1500) {
   F.count = kf; S.count = ks; F.castShadow = S.castShadow = true; F.receiveShadow = S.receiveShadow = true; piste.add(F, S);
 }
 
+// --- piétons sous parapluie qui marchent sur les trottoirs (animés dans le shader)
+export function pietons(ctx, off, n = 260) {
+  const { TP, TN, TT, N, piste } = ctx, M = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+  const corps = mergeGeometries([sansIndex(new THREE.CapsuleGeometry(.2, .9, 3, 8).translate(0, .85, 0)), sansIndex(new THREE.SphereGeometry(.12, 8, 6).translate(0, 1.62, 0))]), para = new THREE.ConeGeometry(.6, .28, 10, 1, true).translate(0, 2.1, 0), manche = new THREE.CylinderGeometry(.012, .012, .7, 4).translate(.08, 1.75, 0);
+  const anim = m => { m.onBeforeCompile = s => { s.uniforms.uT = ctx.uT; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ph = float(gl_InstanceID) * 2.31; float sp = .9 + fract(ph) * .7; transformed.z += mod(uT * sp + ph * 5., 14.) - 7.; transformed.y += abs(sin(uT * sp * 5. + ph)) * .03;'); }; return m; };
+  const mc = anim(new THREE.MeshStandardMaterial({ roughness: .8 })), mp = anim(new THREE.MeshStandardMaterial({ roughness: .4, side: 2, metalness: .1 })), mm = anim(new THREE.MeshStandardMaterial({ color: 0x222222 }));
+  const A = new THREE.InstancedMesh(corps, mc, n), B = new THREE.InstancedMesh(para, mp, n), C2 = new THREE.InstancedMesh(manche, mm, n); let k = 0; const hab = [0x1d2433, 0x111214, 0x3a3f46, 0x5b4632, 0x2b3a55, 0x6b6f75], par = [0x111111, 0x1a1a2a, 0xd9dde3, 0xc81d25, 0x1a4fa0, 0xe8b417, 0x2f8f5a, 0xf2f2ee];
+  for (let i = 0; i < N && k < n; i += 9) for (const s of [1, -1]) { if (Math.random() < .45 || k >= n) continue; const p = TP[i], nn = TN[i], t = TT[i], o = off + Math.random() * 1.6, dir = Math.random() < .5 ? 0 : Math.PI; M.compose(V(p.x + nn.x * o * s, .15, p.z + nn.z * o * s), q.setFromAxisAngle(V(0, 1, 0), Math.atan2(t.x, t.z) + dir), V(1, .92 + Math.random() * .16, 1));
+    A.setMatrixAt(k, M); B.setMatrixAt(k, M); C2.setMatrixAt(k, M); A.setColorAt(k, c.set(hab[k % hab.length])); B.setColorAt(k, c.set(par[(k * 3) % par.length])); k++; }
+  A.count = B.count = C2.count = k; A.castShadow = B.castShadow = true; piste.add(A, B, C2);
+}
 // ---------- Néo-Port : boulevard de nuit d'après les images Gemini (façades entières, néons, cerisiers, panorama) ----------
-let G2 = null; const chargeGem = () => G2 ||= import('./d_gem.js').then(m => m.default).catch(() => null);
-export async function neo(ctx) {
-  const D = await chargeGem(); if (!D) return; const { TP, TN, TT, N, SEG, HW, libre, piste, TXA, cx, cz } = ctx, { m } = textures(TXA), lb = lot(), M4 = new THREE.Matrix4(), rot = new THREE.Matrix4(), M = new THREE.Matrix4();
+const VILLES = {}; const chargeV = f => VILLES[f] ||= import(`./${f}.js`).then(m => m.default).catch(() => null);
+export async function neo(ctx, fichier = 'd_gem') { const D = await chargeV(fichier); if (D) rueNuit(ctx, D); }
+function rueNuit(ctx, D) { const { TP, TN, TT, N, SEG, HW, libre, piste, TXA, cx, cz } = ctx, { m } = textures(TXA), lb = lot(), M4 = new THREE.Matrix4(), rot = new THREE.Matrix4(), M = new THREE.Matrix4();
   const tx = (src, srgb = true) => { const t = new THREE.TextureLoader().load(src); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; return t; };
   const facs = D.facs.map((s, k) => new THREE.MeshStandardMaterial({ map: tx(s), emissiveMap: tx(D.facsE[k]), emissive: 0xffffff, emissiveIntensity: 2.4, roughness: .7, envMapIntensity: .3 }));
   const cotesM = new THREE.MeshStandardMaterial({ color: 0x2a2c31, map: TXA.beton, roughness: .9, envMapIntensity: .3 });
@@ -150,11 +167,11 @@ export async function neo(ctx) {
   // arbres (cerisiers et feuillus) sur les trottoirs, poteaux électriques et câbles, feux tricolores
   const carte = (w, h) => { const L = []; for (let k = 0; k < 2; k++) { const g = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0).rotateY(k * Math.PI / 2); const nn = g.attributes.normal; for (let i = 0; i < nn.count; i++) nn.setXYZ(i, 0, 1, 0); L.push(g); } return mergeGeometries(L); };
   const am = src => new THREE.MeshStandardMaterial({ map: tx(src), alphaTest: .4, side: 2, roughness: .9, envMapIntensity: .2, emissive: 0x3a2a24, emissiveIntensity: .6 });
-  const SK = new THREE.InstancedMesh(carte(8, 8), am(D.sakura), 400), AR = new THREE.InstancedMesh(carte(8, 8), am(D.arbre), 400); let ks = 0, ka = 0;
+  const LA = D.arbres || [D.sakura, D.arbre].filter(Boolean), SK = new THREE.InstancedMesh(carte(9, 9), am(LA[0]), 400), AR = new THREE.InstancedMesh(carte(9, 9), am(LA[1] || LA[0]), 400); let ks = 0, ka = 0; const pArbre = D.pArbre ?? .5;
   const poteau = mergeGeometries([sansIndex(new THREE.CylinderGeometry(.16, .2, 10, 8).translate(0, 5, 0)), sansIndex(boite(2.2, .12, .12, 0, 9.2, 0)), sansIndex(boite(.5, .7, .5, .3, 8.3, 0))]), PO = new THREE.InstancedMesh(poteau, m.lampe, 300); let kp = 0; const fils = [];
   const feu = mergeGeometries([sansIndex(new THREE.CylinderGeometry(.09, .09, 5.5, 8).translate(0, 2.75, 0)), sansIndex(boite(.12, .12, 4, 0, 5.4, -2)), sansIndex(boite(.4, 1.1, .3, 0, 5.1, -3.8))]), FE = new THREE.InstancedMesh(feu, m.lampe, 80), FL = new THREE.InstancedMesh(new THREE.SphereGeometry(.12, 8, 6).translate(0, 5.4, -3.98), new THREE.MeshStandardMaterial({ color: 0x113311, emissive: 0x30ff60, emissiveIntensity: 6 }), 80); let kf = 0;
   for (let i = 0; i < N; i += 7) for (const s of [1, -1]) { const p = TP[i], n = TN[i], o = HW + 1.6, x = p.x + n.x * o * s, z = p.z + n.z * o * s;
-    if (i % 14 === 0) { const sc = .9 + Math.random() * .5; M.compose(V(x, .15, z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.random() * 3), V(sc, sc, sc)); if (Math.random() < .6) { if (ks < 400) SK.setMatrixAt(ks++, M); } else if (ka < 400) AR.setMatrixAt(ka++, M); }
+    if (i % 14 === 0 && LA.length && Math.random() < (D.densArbres ?? 1)) { const sc = .9 + Math.random() * .5; M.compose(V(x, .15, z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.random() * 3), V(sc, sc, sc)); if (Math.random() < pArbre) { if (ks < 400) SK.setMatrixAt(ks++, M); } else if (ka < 400) AR.setMatrixAt(ka++, M); }
     if (i % 21 === 0 && kp < 300) { const o2 = HW + 3.8, x2 = p.x + n.x * o2 * s, z2 = p.z + n.z * o2 * s; M.makeRotationY(Math.atan2(n.x, n.z)).setPosition(x2, .15, z2); PO.setMatrixAt(kp++, M); fils.push([x2, z2, s, i]); }
     if (i % 140 === 70 && kf < 80) { const o3 = HW + .9; M.makeRotationY(Math.atan2(n.x * s, n.z * s)).setPosition(p.x + n.x * o3 * s, .15, p.z + n.z * o3 * s); FE.setMatrixAt(kf, M); FL.setMatrixAt(kf, M); kf++; } }
   SK.count = ks; AR.count = ka; PO.count = kp; FE.count = FL.count = kf; SK.castShadow = AR.castShadow = PO.castShadow = true; piste.add(SK, AR, PO, FE, FL);
@@ -165,7 +182,7 @@ export async function neo(ctx) {
   // panorama de la ville au loin, dans la brume
   { const t = tx(D.pano), r = 950, g = new THREE.CylinderGeometry(r, r, 2 * Math.PI * r / 6 * .5625, 64, 1, true); t.wrapS = THREE.RepeatWrapping; t.repeat.set(-6, 1); const c = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, side: 1, fog: false, color: 0x9aa4b4 })); c.position.set(cx, g.parameters.height / 2 - 70, cz); piste.add(c); }
   // enseignes néon (planche Gemini 4 x 2) en lames sur les façades et au-dessus des trottoirs
-  { const t = tx(D.neons), nm = new THREE.MeshStandardMaterial({ color: 0x000000, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 5, roughness: .4 }), L = [];
+  if (D.neons) { const t = tx(D.neons), nm = new THREE.MeshStandardMaterial({ color: 0x000000, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 5, roughness: .4 }), L = [];
     for (let i = 3; i < N; i += 9) for (const s of [1, -1]) { if (Math.random() < .35) continue; const p = TP[i], n = TN[i], t2 = TT[i], o = HW + 4.4, cell = Math.floor(Math.random() * 8), cu = cell % 4, cv = Math.floor(cell / 4), hh = 3.4 + Math.random() * 2.5, y0 = 3.5 + Math.random() * 6;
       const g = new THREE.BoxGeometry(.12, hh, 1.1), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (cu + .08 + uv.getX(k) * .84) / 4, 1 - (cv + .04 + (1 - uv.getY(k)) * .92) / 2); g.rotateY(Math.PI / 2).translate(0, y0 + hh / 2, 0);
       rot.makeRotationY(Math.atan2(t2.x, t2.z)); g.applyMatrix4(rot); g.translate(p.x + n.x * o * s, 0, p.z + n.z * o * s); L.push(sansIndex(g)); }
@@ -173,6 +190,8 @@ export async function neo(ctx) {
   // lampadaires à crosse et halos sur la chaussée
   { const lg = mergeGeometries([sansIndex(new THREE.CylinderGeometry(.08, .12, 8, 8).translate(0, 4, 0)), sansIndex(boite(.08, .08, 2.2, 0, 7.95, -1.05)), sansIndex(boite(.4, .16, .8, 0, 7.85, -2.0))]), L = new THREE.InstancedMesh(lg, m.lampe, 300), Lt = new THREE.InstancedMesh(boite(.34, .04, .7, 0, 7.76, -2.0), m.lampeTete, 300), H = new THREE.InstancedMesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), m.halo, 300); let j = 0;
     for (let i = 10; i < N && j < 300; i += 24) for (const s of [1, -1]) { const p = TP[i], n = TN[i]; M.makeRotationY(Math.atan2(n.x * s, n.z * s)).setPosition(p.x + n.x * (HW + .9) * s, .15, p.z + n.z * (HW + .9) * s); L.setMatrixAt(j, M); Lt.setMatrixAt(j, M); M.makeTranslation(p.x + n.x * (HW - 1.2) * s, .06, p.z + n.z * (HW - 1.2) * s); H.setMatrixAt(j, M); j++; }
-    L.count = Lt.count = H.count = j; L.castShadow = true; H.layers.set(1); H.renderOrder = 2; piste.add(L, Lt, H); }
+    L.count = Lt.count = H.count = j; L.castShadow = true; H.layers.set(1); H.renderOrder = 2; piste.add(L, Lt, H);
+    const CO = new THREE.InstancedMesh(coneG(3, 7.6), CONE, j); for (let k = 0; k < j; k++) { L.getMatrixAt(k, M); const p = V().setFromMatrixPosition(M), dir = V(0, 0, -1).transformDirection(M); M.makeTranslation(p.x + dir.x * 2, 7.72, p.z + dir.z * 2); CO.setMatrixAt(k, M); } CO.layers.set(1); CO.renderOrder = 3; piste.add(CO); }
+  pietons(ctx, HW + 2.2); ctx.vapeur = []; for (let i = 30; i < N; i += 150) { const p = TP[i], n = TN[i], o = (Math.random() - .5) * HW * 1.4; ctx.vapeur.push([p.x + n.x * o, p.z + n.z * o]); }
   ctx.neoNuit = n => { m.lampeTete.emissiveIntensity = n ? 9 : 0; m.halo.opacity = n ? .26 : 0; facs.forEach(f => { f.emissiveIntensity = n ? 2.2 : .1; f.color.setScalar(n ? .9 : 1); }); if (ctx.neonsNeo) ctx.neonsNeo.emissiveIntensity = n ? 5 : .6; };
 }
