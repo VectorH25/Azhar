@@ -55,20 +55,85 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 16px;font-size:14p
 #fin table{border-collapse:collapse;width:100%;margin:8px 0 20px;font-size:16px}#fin td{padding:7px 8px;border-bottom:1px solid #ffffff22}#fin td:last-child{text-align:right;font-variant-numeric:tabular-nums}#fin tr.moi{background:#ffcf2e26}
 #fin h1,#pause h1{font-size:clamp(48px,8vw,90px);margin-bottom:6px}
 </style>
-<section class="scr" id="menu"><div>
-  <h1>RUN<em>FAST</em></h1><h2 id="cn">Grand Prix des Crêtes</h2>
-  <p id="cd">Cinq pilotes à battre. Prenez le départ arrêté, tenez la trajectoire, freinez avant les épingles et visez le meilleur tour.</p>
-  <div class="l"><span>Circuit</span><button class="alt" data-k="cretes" aria-pressed="true">Les Crêtes</button><button class="alt" data-k="ville">Le Port</button><button class="alt" data-k="envers">Crêtes inversé</button><button class="alt" data-k="neo">Néo-Port</button><button class="alt" data-k="paris" hidden>Paris</button><button class="alt" data-k="nyc" hidden>New York</button></div>
-  <div class="l"><span>Qualité</span><button class="alt" data-q="0">Basse</button><button class="alt" data-q="1">Haute</button><button class="alt" data-q="2">Ultra</button></div>
-  <div class="l"><span>Heure</span><button class="alt" data-h="jour" aria-pressed="true">Jour</button><button class="alt" data-h="nuit">Nuit</button></div>
-  <div class="l"><span>Météo</span><button class="alt" data-m="sec" aria-pressed="true">Sec</button><button class="alt" data-m="pluie">Pluie</button></div>
-  <div class="l"><span>Tours</span><button class="alt" data-t="3" aria-pressed="true">3 tours</button><button class="alt" data-t="5">5 tours</button><button class="alt" data-t="1">Tour chrono</button></div>
-  <div class="l"><span>Adversaires</span><button class="alt" data-d="0">Amateurs</button><button class="alt" data-d="1" aria-pressed="true">Pilotes</button><button class="alt" data-d="2">Champions</button></div>
-  <div class="l"><span>Voiture</span><span id="cols" style="flex:1;display:flex;gap:8px;flex-wrap:wrap"></span></div>
-  <div class="l" style="margin-top:22px"><button id="go">Prendre le départ</button><button class="alt" id="champ">Championnat (3 courses)</button></div>
-  <dl><dt>Flèches / ZQSD</dt><dd>accélérer, freiner, tourner</dd><dt>Espace</dt><dd>frein à main</dd><dt>C</dt><dd>vue poursuite ou capot</dd><dt>M</dt><dd>boîte manuelle ou automatique</dd><dt>Maj / Ctrl</dt><dd>monter ou descendre un rapport</dd><dt>Échap</dt><dd>pause</dd><dt>Manette</dt><dd>gâchettes et joystick</dd></dl>
-  <p id="rec" style="margin-top:16px;font-size:14px"></p>
-</div></section>
+<style>
+#menu{align-items:stretch}#menu .ecr{padding:28px clamp(18px,5vw,72px);width:min(640px,100%);display:flex;flex-direction:column;justify-content:center;min-height:100%}
+#menu .ecr.large{width:min(1180px,100%)}
+#menu .tete{display:flex;align-items:center;gap:14px;margin-bottom:14px}#menu .tete h2{margin:0;font-size:clamp(30px,4vw,46px);color:var(--ink);text-transform:uppercase;letter-spacing:.02em}
+.ret{min-height:38px;padding:8px 14px;font-size:15px;white-space:nowrap;align-self:flex-end;margin-bottom:4px}#menu .tete h2{white-space:nowrap}
+.kick{font:600 13px/1 Saira,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--jaune);margin:0 0 6px}
+#e-accueil h1{font-size:clamp(58px,13vw,170px);letter-spacing:.02em;font-style:italic}#e-accueil h1 em{font-style:inherit;color:var(--rouge)}
+.slash{height:6px;width:180px;margin:10px 0 26px;background:linear-gradient(90deg,var(--rouge) 0 62%,transparent 62% 68%,var(--jaune) 68%);transform:skewX(-30deg)}
+.nav{display:grid;gap:10px;max-width:420px}.nav button{display:flex;justify-content:space-between;align-items:center;min-height:62px;padding:0 22px;font:800 26px/1 "Saira Condensed",Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;text-align:left;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+.nav button small{font:500 13px/1.2 Saira,sans-serif;text-transform:none;letter-spacing:0;opacity:.75;max-width:52%;text-align:right}
+.nav button.alt{background:#0c0e12b8;backdrop-filter:blur(6px)}.nav button.alt:hover{background:#ffcf2e26}
+.mavoit{margin-top:22px;font-size:14px;color:#bdb6a8}.mavoit b{color:var(--ink);font-weight:600}
+.cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:16px}
+.carte{position:relative;display:block;padding:0;min-height:0;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#1b1e24;color:var(--ink);text-align:left;box-shadow:inset 0 0 0 1px #ffffff30}
+.carte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}.carte:hover img{transform:scale(1.05)}
+.carte::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#000d)}
+.carte span{position:absolute;left:12px;right:12px;bottom:10px;z-index:1}.carte b{display:block;font:800 20px/1.05 "Saira Condensed",Impact,sans-serif;text-transform:uppercase}.carte i{font-style:normal;font-size:12px;color:#d8d3c8}
+.carte canvas{position:absolute;right:8px;top:8px;width:64px;height:64px;z-index:1;opacity:.9}
+.carte[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--jaune),0 0 0 1px var(--jaune)}.carte[aria-pressed=true]::before{content:"Choisi";position:absolute;left:10px;top:10px;z-index:2;background:var(--jaune);color:#120c08;font:800 12px/1 Saira,sans-serif;padding:5px 8px;border-radius:3px;text-transform:uppercase}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:4px 26px;padding:16px 18px;background:#0c0e12d0;border-radius:6px;box-shadow:inset 0 0 0 1px #ffffff1c}
+.opts .l{margin:4px 0}.opts .l>span{flex-basis:92px}.opts .l button{min-height:40px;padding:9px 15px;font-size:15px}
+.dep{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:16px}.dep button#go,.dep button.go{min-height:58px;padding:0 34px;font:800 24px/1 "Saira Condensed",Impact,sans-serif;text-transform:uppercase;letter-spacing:.05em}.dep p{margin:0;font-size:14px}
+.coupes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:16px}
+.coupe{padding:0;min-height:0;text-align:left;background:#0c0e12d8;color:var(--ink);border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff30}.coupe[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--jaune)}
+.coupe .im{display:grid;grid-template-columns:repeat(3,1fr);height:96px}.coupe .im img{width:100%;height:100%;object-fit:cover}
+.coupe div.t{padding:12px 16px 14px}.coupe b{font:800 26px/1 "Saira Condensed",Impact,sans-serif;text-transform:uppercase;display:block;margin-bottom:4px}.coupe i{font-style:normal;font-size:13px;color:#bdb6a8}
+#e-garage{width:min(540px,100%)}#cols .sw{width:34px;height:34px}.vlist{display:grid;gap:8px;max-height:min(56vh,520px);overflow:auto;padding-right:4px}
+.vc{display:grid;grid-template-columns:1fr 190px;gap:4px 14px;align-items:center;min-height:0;padding:9px 14px;text-align:left;background:#0c0e12d0;color:var(--ink);border-radius:5px;box-shadow:inset 0 0 0 1px #ffffff26}
+.vc[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--jaune);background:#ffcf2e1c}.vc b{font:800 21px/1 "Saira Condensed",Impact,sans-serif;text-transform:uppercase}.vc i{grid-column:1;font-style:normal;font-size:12px;color:#bdb6a8;line-height:1.3}
+.vc .st{grid-column:2;display:grid;gap:3px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#bdb6a8}.vc .st u{display:block;height:5px;background:#ffffff1f;border-radius:3px;margin-top:2px;text-decoration:none;overflow:hidden}.vc .st u s{display:block;height:100%;background:var(--jaune);text-decoration:none}
+.sw.orig{background:conic-gradient(var(--rouge),var(--jaune),#1d5fd8,var(--rouge))!important}
+#gfiche{margin:14px 0 6px}#gfiche h3{margin:0;font:800 clamp(34px,4vw,52px)/1 "Saira Condensed",Impact,sans-serif;text-transform:uppercase}#gfiche p{margin:4px 0 0;font-size:14px}
+@media(max-width:700px){#menu .ecr{justify-content:flex-start}#e-garage.ecr{justify-content:flex-end;padding-bottom:18px}#e-garage .tete{position:absolute;top:18px;left:18px;right:18px}.vlist{grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory}.vc{scroll-snap-align:start}#gfiche h3{font-size:30px}.nav button{min-height:54px;font-size:22px}.nav button small{display:none}.vc{grid-template-columns:1fr 120px}}
+</style>
+<section class="scr" id="menu">
+<div class="ecr" id="e-accueil">
+  <p class="kick">Saison 2027 · 6 circuits · 7 voitures</p><h1>RUN<em>FAST</em></h1><div class="slash"></div>
+  <div class="nav">
+    <button data-e="course">Course rapide <small id="nc">Grand Prix des Crêtes</small></button>
+    <button class="alt" data-e="champ">Championnat <small>Deux coupes de 3 courses</small></button>
+    <button class="alt" data-e="garage">Garage <small id="ng">Proto R-1</small></button>
+    <button class="alt" data-e="regl">Réglages <small>Qualité, boîte, commandes</small></button>
+  </div>
+  <p class="mavoit" id="rec"></p>
+</div>
+<div class="ecr large" id="e-course" hidden>
+  <div class="tete"><button class="alt ret" data-e="accueil" aria-label="Retour">← Retour</button><div><p class="kick">Course rapide</p><h2>Choisir un circuit</h2></div></div>
+  <div class="cartes" id="cartes"></div>
+  <div class="opts">
+    <div class="l"><span>Heure</span><button class="alt" data-h="jour" aria-pressed="true">Jour</button><button class="alt" data-h="nuit">Nuit</button></div>
+    <div class="l"><span>Météo</span><button class="alt" data-m="sec" aria-pressed="true">Sec</button><button class="alt" data-m="pluie">Pluie</button></div>
+    <div class="l"><span>Tours</span><button class="alt" data-t="3" aria-pressed="true">3</button><button class="alt" data-t="5">5</button><button class="alt" data-t="1">Chrono</button></div>
+    <div class="l"><span>Adversaires</span><button class="alt" data-d="0">Amateurs</button><button class="alt" data-d="1" aria-pressed="true">Pilotes</button><button class="alt" data-d="2">Champions</button></div>
+  </div>
+  <div class="dep"><button id="go">Prendre le départ</button><p><b id="cn">Grand Prix des Crêtes</b> · <span id="cd"></span></p></div>
+</div>
+<div class="ecr large" id="e-champ" hidden>
+  <div class="tete"><button class="alt ret" data-e="accueil" aria-label="Retour">← Retour</button><div><p class="kick">Championnat</p><h2>Choisir une coupe</h2></div></div>
+  <div class="coupes" id="coupes"></div>
+  <div class="opts"><div class="l"><span>Adversaires</span><button class="alt" data-d="0">Amateurs</button><button class="alt" data-d="1" aria-pressed="true">Pilotes</button><button class="alt" data-d="2">Champions</button></div></div>
+  <div class="dep"><button id="champ" class="go">Lancer le championnat</button><p>25, 18, 15, 12, 10 et 8 points par course. Une voiture hors d'état ne marque rien.</p></div>
+</div>
+<div class="ecr" id="e-garage" hidden>
+  <div class="tete"><button class="alt ret" data-e="accueil" aria-label="Retour">← Retour</button><div><p class="kick">Garage</p><h2>Votre voiture</h2></div></div>
+  <div id="gfiche"><h3 id="gn">Proto R-1</h3><p id="gd"></p></div>
+  <div class="vlist" id="vlist"></div>
+  <div class="l" style="margin-top:14px"><span>Couleur</span><span id="cols" style="flex:1;display:flex;gap:8px;flex-wrap:wrap"></span></div>
+</div>
+<div class="ecr" id="e-regl" hidden>
+  <div class="tete"><button class="alt ret" data-e="accueil" aria-label="Retour">← Retour</button><div><p class="kick">Réglages</p><h2>Jeu et commandes</h2></div></div>
+  <div class="opts" style="grid-template-columns:1fr">
+    <div class="l"><span>Qualité</span><button class="alt" data-q="0">Basse</button><button class="alt" data-q="1">Haute</button><button class="alt" data-q="2">Ultra</button></div>
+    <div class="l"><span>Boîte</span><button class="alt" data-b="0">Automatique</button><button class="alt" data-b="1">Manuelle</button></div>
+    <div class="l"><span>Vue</span><button class="alt" data-v2="0">Poursuite basse</button><button class="alt" data-v2="1">Poursuite haute</button><button class="alt" data-v2="2">Capot</button><button class="alt" data-v2="3">Cockpit</button></div>
+  </div>
+  <dl><dt>Flèches / ZQSD</dt><dd>accélérer, freiner, tourner</dd><dt>Espace</dt><dd>frein à main</dd><dt>C</dt><dd>changer de vue</dd><dt>M</dt><dd>boîte manuelle ou automatique</dd><dt>Maj / Ctrl</dt><dd>monter ou descendre un rapport</dd><dt>Échap</dt><dd>pause</dd><dt>Manette</dt><dd>gâchettes et joystick, bouton Y pour la vue</dd></dl>
+  <p style="margin-top:12px;font-size:13px;color:#bdb6a8">Sur téléphone et tablette, la qualité s'adapte toute seule à l'appareil.</p>
+</div>
+</section>
 <section class="scr" id="pause" hidden><div><h1>Pause</h1><div class="l"><button id="rep">Reprendre</button><button class="alt" id="rst">Recommencer</button><button class="alt" id="quit">Menu</button></div></div></section>
 <section class="scr" id="fin" hidden><div><h1 id="fh">Arrivée</h1><p id="fp"></p><table id="ft"></table><table id="cht" hidden></table><div class="l"><button id="again">Rejouer</button><button class="alt" id="fm">Menu</button></div></div></section>
 
@@ -101,8 +166,8 @@ function ciel(elev, azim, turb = 5) { const p = new THREE.Vector3().setFromSpher
 const MOBILE = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent); let QUAL = 1; try { const q = localStorage.getItem('rf-qual'); QUAL = q === null ? 1 : +q; } catch { }
 function qualite(q) { QUAL = q; try { localStorage.setItem('rf-qual', q); } catch { } ren.setPixelRatio(MOBILE ? Math.min(devicePixelRatio, q === 2 ? 1.5 : 1.15) : q === 0 ? 1 : Math.min(devicePixelRatio, q === 2 ? 2 : 1.5)); sun.shadow.mapSize.set(q === 0 ? 1024 : q === 2 ? 4096 : 2048, q === 0 ? 1024 : q === 2 ? 4096 : 2048); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } bloom.enabled = q > 0; gtao.enabled = q === 2; reserve(q === 0 ? 0 : q === 2 ? (MOBILE ? 8 : 16) : MOBILE ? 4 : 8); resize(); }
 const RES = []; function reserve(n) { while (RES.length > n) scene.remove(RES.pop()); while (RES.length < n) { const l = new THREE.PointLight(0xffffff, 0, 26, 2); l.castShadow = false; scene.add(l); RES.push(l); } }
-let tLum = 0; function lumieres(dt) { tLum -= dt; if (tLum > 0 || !RES.length) return; tLum = .15; const LU = window.__decor && __decor.lumieres; if (!LU || !NUIT || !moi) { RES.forEach(l => l.intensity = 0); return; }
-  const fx = Math.sin(moi.yaw), fz = Math.cos(moi.yaw), px = moi.x + fx * 18, pz = moi.z + fz * 18; const best = LU.map(s => [(s.p.x - px) ** 2 + (s.p.z - pz) ** 2, s]).sort((a, b) => a[0] - b[0]).slice(0, RES.length);
+let tLum = 0; function lumieres(dt) { tLum -= dt; if (tLum > 0 || !RES.length) return; tLum = .15; const LU = window.__decor && __decor.lumieres; if (!LU || !NUIT) { RES.forEach(l => l.intensity = 0); return; }
+  const dv = cam.getWorldDirection(V()), px = moi ? moi.x + Math.sin(moi.yaw) * 18 : cam.position.x + dv.x * 16, pz = moi ? moi.z + Math.cos(moi.yaw) * 18 : cam.position.z + dv.z * 16; const best = LU.map(s => [(s.p.x - px) ** 2 + (s.p.z - pz) ** 2, s]).sort((a, b) => a[0] - b[0]).slice(0, RES.length);
   RES.forEach((l, k) => { const b = best[k]; if (!b) { l.intensity = 0; return; } l.position.copy(b[1].p); l.color.copy(b[1].c); l.intensity = b[1].i * (cfg.meteo === 'pluie' ? 1.15 : 1); }); }
 let ADH = 1;
 const PLUIE = (() => { const n = 7000, P = new Float32Array(n * 6), A = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const x = (Math.random() - .5) * 70, y = Math.random() * 30, z = (Math.random() - .5) * 70, l = .3 + Math.random() * .35; P.set([x, y, z, x - .03, y - l, z + .02], i * 6); A.set([Math.random(), Math.random()], i * 2); }
@@ -225,7 +290,7 @@ function construire(id) {
 const COLS = [0xe8261c, 0x1d5fd8, 0xffcf2e, 0x22a35a, 0xf06a14, 0x8a2be2, 0xf4f1ea, 0x15171c];
 const geo = { roue: new THREE.CylinderGeometry(.36, .36, .3, 18).rotateZ(Math.PI / 2), jante: new THREE.CylinderGeometry(.22, .22, .31, 8).rotateZ(Math.PI / 2) };
 const mPneu = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: .9 }), mJante = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: .8, roughness: .3 }), mVitre = new THREE.MeshStandardMaterial({ color: 0x0d1520, metalness: .6, roughness: .15 }), mNoir = new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: .6 });
-function voiture(col, kv = 0) {
+function voiture(col, kv = 0, opt = {}) {
   const g = new THREE.Group(), body = new THREE.MeshStandardMaterial({ color: col, metalness: .55, roughness: .3 });
   const caisse = new THREE.Shape(); caisse.moveTo(-2.2, .28); caisse.lineTo(2.25, .28); caisse.lineTo(2.3, .55); caisse.quadraticCurveTo(2.2, .78, 1.3, .82); caisse.lineTo(.55, .86); caisse.quadraticCurveTo(.1, 1.28, -.75, 1.26); caisse.quadraticCurveTo(-1.5, 1.2, -1.85, .92); caisse.lineTo(-2.25, .88); caisse.lineTo(-2.2, .28);
   const cg = new THREE.ExtrudeGeometry(caisse, { depth: 1.86, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 3, curveSegments: 10 }); cg.translate(0, 0, -.93); cg.rotateY(-Math.PI / 2); const c = new THREE.Mesh(cg, body); g.add(c);
@@ -234,7 +299,7 @@ function voiture(col, kv = 0) {
   const bande = new THREE.Mesh(new THREE.BoxGeometry(.36, .02, 4.3), new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: .4 })); bande.position.set(0, .9, 0); bande.scale.y = 1; g.add(bande);
   const phare = new THREE.MeshStandardMaterial({ color: 0xfff4d0, emissive: 0xfff0c0, emissiveIntensity: .6 }), feu = new THREE.MeshStandardMaterial({ color: 0xff2010, emissive: 0xff1000, emissiveIntensity: .3 }); for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.BoxGeometry(.42, .12, .05), phare); a.position.set(s * .62, .62, 2.3); g.add(a); const b = new THREE.Mesh(new THREE.BoxGeometry(.46, .12, .05), feu); b.position.set(s * .62, .72, -2.3); g.add(b); }
   const roues = []; for (const [x, z] of [[.86, 1.38], [-.86, 1.38], [.86, -1.3], [-.86, -1.3]]) { const w = new THREE.Group(); w.add(new THREE.Mesh(geo.roue, mPneu), new THREE.Mesh(geo.jante, mJante)); w.position.set(x, .36, z); g.add(w); roues.push(w); }
-  g.traverse(o => { if (o.isMesh) { o.castShadow = true; } }); g.userData = { roues, feu, col, k: kv }; habille(g); scene.add(g); return g;
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; } }); g.userData = { roues, feu, col, k: kv, ...opt }; habille(g); scene.add(g); return g;
 }
 // modèles 3D des voitures (générés puis allégés) : chaque voiture de la grille prend un modèle ; un modèle utilisé deux fois change de teinte
 const MODS = [], NOMS_MOD = ['proto', 'gt', 'coupe', 'berline', 'retro', 'hypercar', 'proto_bleu'];
@@ -265,30 +330,40 @@ const gouttes = (() => { const cv = document.createElement('canvas'); cv.width =
   return { o, maj(dt) { const g = cv.getContext('2d'); g.clearRect(0, 0, 512, 512); for (const d of D) { d.y += d.v * dt; if (d.y > 520 || R() < dt * .2) { d.x = R() * 512; d.y = R() * 300; d.r = 1.5 + R() * 3.5; d.v = R() < .3 ? 20 + R() * 60 : 0; } const gr = g.createRadialGradient(d.x - d.r * .3, d.y - d.r * .3, 0, d.x, d.y, d.r); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(.6, 'rgba(180,200,220,.08)'); gr.addColorStop(1, 'rgba(40,50,60,.18)'); g.fillStyle = gr; g.beginPath(); g.arc(d.x, d.y, d.r, 0, 7); g.fill(); } t.needsUpdate = true; } }; })();
 let GAREES = [], BLOC = null; function poseGarees() { GAREES.forEach(o => piste.remove(o.o)); GAREES = []; const L = window.__decor && __decor.garees; if (!L || !MODS.length) return; BLOC = new Int8Array(N); for (const v of L) for (let j = -45; j <= 20; j++) BLOC[(v.i + j + N) % N] |= v.s > 0 ? 1 : 2; L.forEach((v, k) => { const van = VAN && k % 3 === 0, M = van ? VAN : MODS[(k + 1) % MODS.length], mat = matMod(M, v.col, 1); mat.clearcoat = 1; const o = new THREE.Mesh(M.geo, mat); o.position.set(v.x, .02, v.z); o.rotation.y = v.yaw; o.scale.setScalar(van ? 1 : .92); o.castShadow = o.receiveShadow = true; piste.add(o); GAREES.push({ ...v, o, van }); }); }
 function collGarees(c) { for (const g of GAREES) { const dx = c.x - g.x, dz = c.z - g.z; if (dx * dx + dz * dz > 30) continue; const cy = Math.cos(g.yaw), sy = Math.sin(g.yaw), lx = dx * cy - dz * sy, lz = dx * sy + dz * cy, ex = (g.van ? 1.15 : 1.05) + .9, ez = (g.van ? 2.45 : 2.15) + .9; if (Math.abs(lx) < ex && Math.abs(lz) < ez) { const px = ex - Math.abs(lx), pz = ez - Math.abs(lz); let nx, nz; if (px < pz) { nx = Math.sign(lx) * cy; nz = -Math.sign(lx) * sy; c.x += nx * px; c.z += nz * px; } else { nx = Math.sign(lz) * sy; nz = Math.sign(lz) * cy; c.x += nx * pz; c.z += nz * pz; } const vn = -(c.vx * nx + c.vz * nz); if (vn > 0) { degat(c, vn * 1.1, c.x - nx * 1.2, c.z - nz * 1.2); c.vx += nx * vn * 1.3; c.vz += nz * vn * 1.3; c.vx *= .7; c.vz *= .7; if (c === moi && vn > 3) { son.choc(Math.min(1, vn / 12)); secousse = Math.min(.6, vn / 16); } } } } }
-function habille(g) { if (g.userData.mod || !MODS.length) return; const k = g.userData.k || 0, M = MODS[k % MODS.length], uk = (k >= MODS.length || (k === 0 && g.userData.col !== 0xe8261c)) ? 1 : 0;
+function habille(g) { if (g.userData.mod || !MODS.length) return; const U = g.userData, k = U.k || 0, M = (U.modNom && MODS.find(m => m.nom === U.modNom)) || MODS[k % MODS.length], uk = U.recol != null ? (U.recol ? 1 : 0) : (k >= MODS.length || (k === 0 && U.col !== 0xe8261c)) ? 1 : 0;
   for (const o of g.children) o.visible = false; const c = new THREE.Mesh(M.geo, matMod(M, g.userData.col, uk)); c.castShadow = true; c.receiveShadow = true; g.add(c); g.userData.mod = c;
   if (!M.geo.boundingBox) M.geo.computeBoundingBox(); const B = M.geo.boundingBox, hl = B.max.y * .5;
   for (const sx of [-1, 1]) { const ar = new THREE.Mesh(new THREE.BoxGeometry(.42, .09, .05), FEUX.ar); ar.position.set(sx * (B.max.x - .32), hl, B.min.z + .06); const av = new THREE.Mesh(new THREE.BoxGeometry(.34, .1, .05), FEUX.av); av.position.set(sx * (B.max.x - .38), hl * .85, B.max.z - .1); g.add(ar, av); }
   const fa = new THREE.InstancedMesh(gFais, FAISCEAU, 1); fa.setMatrixAt(0, new THREE.Matrix4().makeRotationX(.06).setPosition(0, hl * .85, B.max.z - .1)); fa.frustumCulled = false; fa.layers.set(1); fa.renderOrder = 3; g.add(fa);
-  if (k === 0) { phareC.position.set(0, -1.2, 34); appoint.position.set(0, 4.5, -5); g.add(phare, phareC, appoint); phare.position.set(0, hl, B.max.z - .2); phare.target = phareC; } }
+  if (U.moi) { phareC.position.set(0, -1.2, 34); appoint.position.set(0, 4.5, -5); g.add(phare, phareC, appoint); phare.position.set(0, hl, B.max.z - .2); phare.target = phareC; } }
 function chargeMod(nom) { return import(`./d_${nom}.js`).then(({ default: D }) => { const b = Uint8Array.from(atob(D.g), c => c.charCodeAt(0)).buffer, n = D.h.nv, geo = new THREE.BufferGeometry(); let o = 0;
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b, o, n * 3), 3)); o += n * 12; geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(b, o, n * 2), 2)); o += n * 8; geo.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(b, o, n * 3), 3, true)); o += n * 3; o += o % 2; geo.setIndex(new THREE.BufferAttribute(new Uint16Array(b, o, D.h.ni), 1)); geo.computeBoundingSphere();
   const tex = new THREE.TextureLoader().load(D.t); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return { nom, geo, tex }; }).catch(() => null); }
-let VAN = null; Promise.all([...NOMS_MOD.map(chargeMod), chargeMod('van')]).then(L => { VAN = L.pop(); for (const M of L) if (M) MODS.push(M); scene.traverse(x => { if (x.userData?.roues) habille(x); }); poseGarees(); });
+let VAN = null; const modsPrets = Promise.all([...NOMS_MOD.map(chargeMod), chargeMod('van')]).then(L => { VAN = L.pop(); for (const M of L) if (M) MODS.push(M); scene.traverse(x => { if (x.userData?.roues) habille(x); }); poseGarees(); });
 
 // ---------- état ----------
 const DIFF = [{ v: .86, n: 'Amateurs' }, { v: .95, n: 'Pilotes' }, { v: 1.03, n: 'Champions' }];
 const NOMS = ['Vous', 'Lena Varga', 'Marco Fontaine', 'Yuki Aoki', 'Sami Benali', 'Ines Rocha'];
-let cfg = { heure: 'jour', meteo: 'sec', tours: 3, diff: 1, col: store.get('col', 0), manuelle: store.get('manuelle', false), circ: 'cretes', champ: null }, mode = 'menu', cars = [], moi = null, t0 = 0, now = 0, cd = 0, camMode = (() => { try { return +(localStorage.getItem('rf-vue') ?? 0) % 4; } catch { return 0; } })(), best = store.get('best', null);
+// garage : chaque modèle a sa fiche ; vitesse, accélération et tenue de route agissent sur la voiture du joueur
+const VOIT = [
+  { nom: 'proto', t: 'Proto R-1', d: 'Prototype d’endurance rouge, appui aérodynamique énorme.', st: [1.03, 1.0, 1.06] },
+  { nom: 'hypercar', t: 'Hypercar 88', d: 'La plus rapide en ligne droite, plus délicate en courbe.', st: [1.06, 1.06, .97] },
+  { nom: 'proto_bleu', t: 'Proto Azur', d: 'Prototype léger et précis, très stable au freinage.', st: [1.02, 1.01, 1.05] },
+  { nom: 'gt', t: 'GT Strada', d: 'Grand tourisme équilibrée, facile à prendre en main.', st: [1.0, 1.0, 1.0] },
+  { nom: 'coupe', t: 'Coupé Vento', d: 'Coupé nerveux qui relance fort en sortie de virage.', st: [.98, 1.04, .99] },
+  { nom: 'berline', t: 'Berline Turbo', d: 'Berline préparée, lourde mais rassurante sous la pluie.', st: [.96, .98, 1.03] },
+  { nom: 'retro', t: 'Rétro 45', d: 'Sportive des années 60 : moins rapide, mais quel style.', st: [.93, .95, .96] }];
+const voitDe = n => VOIT.find(v => v.nom === n) || VOIT[0];
+let cfg = { heure: 'jour', meteo: 'sec', tours: 3, diff: 1, mod: store.get('mod', 'proto'), col: store.get('col2', -1), manuelle: store.get('manuelle', false), circ: 'cretes', champ: null }, mode = 'menu', cars = [], moi = null, t0 = 0, now = 0, cd = 0, camMode = (() => { try { return +(localStorage.getItem('rf-vue') ?? 0) % 4; } catch { return 0; } })(), best = store.get('best', null);
 const VMAX = 74; // m/s, environ 266 km/h
 function idxPres(p, i0) { let bi = i0, bd = 1e9; for (let k = -40; k <= 40; k++) { const i = (i0 + k + N) % N, q = TP[i], d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < bd) { bd = d; bi = i; } } return bi; }
 function placer(c) { c.o.position.set(c.x, c.y, c.z); c.o.rotation.set(c.pitch || 0, c.yaw, c.roll || 0, 'YXZ'); }
 function nouvelle() {
-  const id = cfg.champ ? cfg.champ.liste[cfg.champ.i] : cfg.circ; if (id !== circ) construire(id); else traces.reset(); best = store.get('best-' + id, id === 'cretes' ? store.get('best', null) : null);
+  const id = cfg.champ ? cfg.champ.liste[cfg.champ.i] : cfg.circ; vitrine(false); if (cfg.champ) { const nu = !!CIRCUITS[id].neo; if ((cfg.heure === 'nuit') !== nu || (cfg.meteo === 'pluie') !== nu) { cfg.heure = nu ? 'nuit' : 'jour'; cfg.meteo = nu ? 'pluie' : 'sec'; if (id === circ) meteo(); } } if (id !== circ) construire(id); else traces.reset(); best = store.get('best-' + id, id === 'cretes' ? store.get('best', null) : null);
   for (const c of cars) scene.remove(c.o); cars = [];
-  const cols = COLS.filter((_, i) => i !== cfg.col);
+  const cols = COLS.filter((_, i) => i !== cfg.col), autres = VOIT.map(v => v.nom).filter(n => n !== cfg.mod && MODS.some(m => m.nom === n)), monSt = voitDe(cfg.mod).st;
   for (let k = 0; k < 6; k++) { const ia = k > 0, row = Math.floor(k / 2), side = k % 2 ? 1 : -1, i = (N - 8 - row * 9 * 1) % N, ii = (N - 10 - row * Math.round(8 / SEG)) % N; const p = TP[ii], n = TN[ii], t = TT[ii];
-    const c = { deg: 0, hs: false, pull: R() < .5 ? -1 : 1, ia, nom: NOMS[k], o: voiture(ia ? cols[k - 1] : COLS[cfg.col], k), x: p.x + n.x * side * 3.2, y: p.y, z: p.z + n.z * side * 3.2, yaw: Math.atan2(t.x, t.z), v: 0, vx: 0, vz: 0, g: 1, rpm: 900, shift: 0, vf: 1, glisse: 0, i: ii, tour: -1, prog: 0, fini: 0, tps: [], tdeb: 0, voie: side * 2.5, agr: .93 + R() * .1, dr: 0, steer: 0 }; placer(c); cars.push(c); }
+    const c = { deg: 0, hs: false, pull: R() < .5 ? -1 : 1, ia, nom: NOMS[k], o: ia ? voiture(cols[k - 1], k, autres.length ? { modNom: autres[(k - 1) % autres.length], recol: k - 1 >= autres.length } : {}) : voiture(cfg.col >= 0 ? COLS[cfg.col] : 0xe8261c, 0, { modNom: cfg.mod, recol: cfg.col >= 0, moi: 1 }), st: ia ? [1, 1, 1] : monSt, x: p.x + n.x * side * 3.2, y: p.y, z: p.z + n.z * side * 3.2, yaw: Math.atan2(t.x, t.z), v: 0, vx: 0, vz: 0, g: 1, rpm: 900, shift: 0, vf: 1, glisse: 0, i: ii, tour: -1, prog: 0, fini: 0, tps: [], tdeb: 0, voie: side * 2.5, agr: .93 + R() * .1, dr: 0, steer: 0 }; placer(c); cars.push(c); }
   // les IA démarrent devant, le joueur en fond de grille
   const j = cars[0]; [j.x, j.z, cars[5].x, cars[5].z] = [cars[5].x, cars[5].z, j.x, j.z]; [j.i, cars[5].i] = [cars[5].i, j.i]; for (const c of cars) placer(c);
   for (const c of cars) { c.pi = c.i; c.tour = c.i > N / 2 ? -1 : 0; } moi = cars[0]; mode = 'depart'; cd = 3.99; t0 = 0; $('hud').hidden = false; for (const s of ['menu', 'fin', 'pause']) $(s).hidden = true; $('tb').textContent = best ? fmt(best) : '—'; son.start(); son.ambiance(CIRCUITS[circ].deco === 'ville', cfg.meteo === 'pluie');
@@ -316,15 +391,15 @@ function physique(c, inp, dt) {
   if (c.hs) inp = { gaz: 0, frein: .35, dir: 0, fam: 0 }; const usure = 1 - c.deg * .0022;
   const i = c.i = idxPres(c, c.i), p = TP[i], n = TN[i], t = TT[i]; const lat = (c.x - p.x) * n.x + (c.z - p.z) * n.z; c.lat = lat;
   const ville = CIRCUITS[circ].deco === 'ville', horsPiste = !ville && Math.abs(lat) > HW + 1.6, sable = !ville && Math.abs(lat) > HW + 6;
-  c.vf = (c.ia ? c.vmax * (ADH < 1 ? .9 : 1) : 1) * (sable ? .4 : horsPiste ? .7 : 1) * usure;
+  c.vf = (c.ia ? c.vmax * (ADH < 1 ? .9 : 1) : c.st[0]) * (sable ? .4 : horsPiste ? .7 : 1) * usure;
   const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), rx = fz, rz = -fx; let fwd = c.vx * fx + c.vz * fz, lt = c.vx * rx + c.vz * rz; c.v = fwd;
   // moteur, frein, marche arrière
-  const F = boite(c, inp, dt); if (inp.gaz && fwd > -1) fwd += F * inp.gaz * dt * (sable ? .55 : 1);
+  const F = boite(c, inp, dt); if (inp.gaz && fwd > -1) fwd += F * c.st[1] * inp.gaz * dt * (sable ? .55 : 1);
   if (inp.frein) { if (fwd > .5) fwd -= 27 * inp.frein * dt * (ADH < 1 ? .8 : 1); else if (!inp.gaz) fwd = Math.max(-8, fwd - 6 * dt); }
   fwd -= (fwd * Math.abs(fwd) * .00042 + fwd * .01 + (horsPiste ? fwd * .55 : 0)) * dt; if (!inp.gaz && !inp.frein && Math.abs(fwd) < .4) fwd = 0;
   // direction : braquage moins fort à haute vitesse, adhérence limitée (sous-virage), frein à main qui libère l'arrière
   const vs = Math.abs(fwd); c.steer = lerp(c.steer, inp.dir * clamp(1.15 - vs / 95, .3, 1) * .62, Math.min(1, dt * 7));
-  const mu = (horsPiste ? 1.1 : 1.75) * (inp.fam ? 1.5 : 1) * ADH * (1 - c.deg * .0017), lim = mu * 9.81 / Math.max(vs, 4); let yr = c.steer * fwd / 2.65; yr = clamp(yr, -lim, lim); c.yaw += yr * dt; if (c.deg > 45 && vs > 8) c.yaw += c.pull * (c.deg - 45) * .00045 * dt * Math.min(1, vs / 30);
+  const mu = (horsPiste ? 1.1 : 1.75) * c.st[2] * (inp.fam ? 1.5 : 1) * ADH * (1 - c.deg * .0017), lim = mu * 9.81 / Math.max(vs, 4); let yr = c.steer * fwd / 2.65; yr = clamp(yr, -lim, lim); c.yaw += yr * dt; if (c.deg > 45 && vs > 8) c.yaw += c.pull * (c.deg - 45) * .00045 * dt * Math.min(1, vs / 30);
   const G = (inp.fam ? 1.7 : sable ? 3 : horsPiste ? 5 : c.ia ? 14 : 10) * (ADH < 1 ? .72 : 1); lt *= Math.exp(-G * dt);
   const nfx = Math.sin(c.yaw), nfz = Math.cos(c.yaw); c.vx = nfx * fwd + nfz * lt; c.vz = nfz * fwd - nfx * lt; c.v = fwd; c.glisse = Math.abs(lt);
   c.x += c.vx * dt; c.z += c.vz * dt;
@@ -384,7 +459,10 @@ function frame(ms) {
   now += dt;
   if (mode === 'depart') { const a = Math.ceil(cd); cd -= dt; const b = Math.ceil(cd); $('feu').textContent = cd > 0 ? Math.min(3, b) : 'GO'; if (b !== a) son.bip(b > 0 ? 440 : 880); if (cd <= 0) { mode = 'course'; t0 = now; for (const c of cars) c.tdeb = now; setTimeout(() => $('feu').textContent = '', 700); } }
   if (mode === 'course' || mode === 'arrivee') { for (const c of cars) { const inp = c.ia || c.fini ? pilote(c, dt) : entrees(); if (c.fini && !c.ia) inp.gaz *= .4; physique(c, inp, dt); if (c === moi) son.maj(Math.abs(c.v), inp.gaz, c.rpm, c.glisse); } contacts(); }
-  else if (mode === 'menu') { const u = (((now || 0) * .012) % 1 + 1) % 1, p = curve.getPointAt(u), q = curve.getPointAt((u + .01) % 1); cam.position.set(p.x + 30, p.y + 14, p.z + 30); cam.lookAt(q); }
+  else if (mode === 'menu') { const T = uT.value;
+    if (VIT) { const g = ecrCour === 'garage', a = T * (g ? .22 : .07) + (g ? .6 : 2.3), c = VIT.position, r = innerWidth < 700 ? 7.4 : g ? 6.3 : 7.6; cam.position.set(c.x + Math.sin(a) * r, c.y + 1.55 + Math.sin(T * .3) * .25, c.z + Math.cos(a) * r); const rx = Math.cos(a), rz = -Math.sin(a), k = innerWidth < 700 ? 0 : -1.7; cam.lookAt(c.x + rx * k, c.y + .55, c.z + rz * k); }
+    else { const ville = CIRCUITS[circ].deco === 'ville', u = ((T * (ville ? .0032 : .0035)) % 1 + 1) % 1, i = Math.floor(u * N) % N, p = curve.getPointAt(u), q = curve.getPointAt((u + .02) % 1), n = TN[i], d = ville ? 2.2 : HW + 3, h = ville ? 3.2 : 4.2, sw = Math.sin(T * .11);
+      cam.position.set(p.x + n.x * d * sw, p.y + h + Math.sin(T * .17) * .6, p.z + n.z * d * sw); cam.lookAt(q.x, q.y + 2.4, q.z); } }
   if (moi && mode !== 'menu') { const f = V(Math.sin(moi.yaw), 0, Math.cos(moi.yaw)), sp = Math.abs(moi.v), mo = moi.o.userData.mod, cock = camMode === 3;
     if (cockpit.parent !== moi.o) moi.o.add(cockpit); const photo = cock && HAB.G.userData.ok; cockpit.visible = cock && !photo; HAB.G.visible = !!photo; if (photo) HAB.maj(moi.dirL || 0); if (mo) mo.visible = !cock; gouttes.o.visible = cock && cfg.meteo === 'pluie'; if (gouttes.o.visible) gouttes.maj(dt); if (cock) { majCockpit(); cockpit.userData.vol.rotation.z = -(moi.dirL || 0) * 1.4; }
     if (camMode <= 1) { const d = camMode ? 7.5 : 5.4, hh = camMode ? 2.6 : 1.42; cp.set(moi.x - f.x * d, moi.y + hh, moi.z - f.z * d); cam.position.lerp(cp, Math.min(1, dt * (camMode ? 6 : 9))); cl.set(moi.x + f.x * (camMode ? 6 : 9), moi.y + (camMode ? 1 : .85), moi.z + f.z * (camMode ? 6 : 9)); cam.lookAt(cl); cam.fov = lerp(cam.fov, (camMode ? 60 : 62) + Math.min(36, sp * (camMode ? .18 : .34)), dt * 2.5); }
@@ -394,7 +472,7 @@ function frame(ms) {
   if (msgT > 0 && (msgT -= dt) <= 0) $('msg').className = '';
   reflet(); composer.render();
 }
-construire('cretes'); requestAnimationFrame(frame);
+const FOND = 'paris'; cfg.heure = 'nuit'; cfg.meteo = 'pluie'; construire(FOND); requestAnimationFrame(frame);
 
 function pause() { if (mode === 'course' || mode === 'depart') { pause.m = mode; mode = 'pause'; $('pause').hidden = false; son.maj(0, 0); son.g && son.g.gain.setValueAtTime(0, son.ctx.currentTime); } else if (mode === 'pause') reprendre(); }
 function reprendre() { mode = pause.m; $('pause').hidden = true; last = performance.now(); }
@@ -407,15 +485,46 @@ function fin() { if (mode === 'arrivee') return; mode = 'arrivee'; const cle = c
     ch.innerHTML = `<tr><td colspan="3"><b>Championnat après ${C.i} course${C.i > 1 ? 's' : ''} sur ${C.liste.length}</b></td></tr>` + tab.map(([n, p], i) => `<tr class="${n === moi.nom ? 'moi' : ''}"><td>${i + 1}</td><td>${n}</td><td>${p} pts</td></tr>`).join('');
     if (dern) { const champ = tab[0][0] === moi.nom; $('fh').textContent = champ ? 'Champion !' : 'Championnat terminé'; $('fp').textContent = champ ? 'Vous remportez le championnat Runfast.' : `${tab[0][0]} remporte le championnat. Vous terminez ${tab.findIndex(x => x[0] === moi.nom) + 1}e.`; cfg.champ = null; } else $('again').textContent = 'Course suivante : ' + CIRCUITS[C.liste[C.i]].n; }
   $('fin').hidden = false; $('hud').hidden = true; }
-const menu = () => { mode = 'menu'; for (const s of ['pause', 'fin']) $(s).hidden = true; $('menu').hidden = false; $('hud').hidden = true; for (const c of cars) scene.remove(c.o); cars = []; moi = null; recs(); son.maj(0, 0); };
-const recs = () => { const b = store.get('best-' + cfg.circ, cfg.circ === 'cretes' ? store.get('best', null) : null), p = store.get('podiums', 0); $('cn').textContent = CIRCUITS[cfg.circ].n; $('cd').textContent = CIRCUITS[cfg.circ].d + ' Cinq pilotes à battre.'; $('rec').textContent = b ? `Votre meilleur tour : ${fmt(b)} · podiums : ${p}` : ''; };
-$('go').onclick = () => { cfg.champ = null; nouvelle(); }; $('champ').onclick = () => { cfg.champ = { i: 0, liste: ['cretes', 'ville', 'envers'], pts: {} }; nouvelle(); };
-document.querySelectorAll('[data-k]').forEach(b => { const f = CIRCUITS[b.dataset.k].fichier; if (f) import(`./${f}.js`).then(() => b.hidden = false).catch(() => { }); }); document.querySelectorAll('[data-q]').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.q === QUAL); b.onclick = () => { qualite(+b.dataset.q); document.querySelectorAll('[data-q]').forEach(x => x.setAttribute('aria-pressed', x === b)); }; }); qualite(QUAL); document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { cfg.heure = b.dataset.h; document.querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b)); meteo(); }); document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { cfg.meteo = b.dataset.m; document.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); meteo(); }); document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { cfg.circ = b.dataset.k; if (CIRCUITS[b.dataset.k].neo) { cfg.heure = 'nuit'; cfg.meteo = 'pluie'; document.querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-pressed', x.dataset.h === 'nuit')); document.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === 'pluie')); } document.querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', x === b)); construire(cfg.circ); recs(); }); $('again').onclick = nouvelle; $('rst').onclick = nouvelle; $('rep').onclick = reprendre; $('quit').onclick = menu; $('fm').onclick = menu;
-document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { cfg.tours = +b.dataset.t; document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { cfg.diff = +b.dataset.d; document.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-$('cols').innerHTML = COLS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="Couleur ${i + 1}" aria-pressed="${i === cfg.col}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('');
-document.querySelectorAll('.sw').forEach(b => b.onclick = () => { cfg.col = +b.dataset.c; store.set('col', cfg.col); document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-recs(); window.RUNFAST = window.APEX = { gar: () => GAREES.map(g => [g.x, g.z, g.yaw, !!g.van]), sim(n, dt = 1 / 30) { if (mode === 'depart') { $('feu').textContent = ''; mode = 'course'; t0 = now; for (const c of cars) c.tdeb = now; } for (let k = 0; k < n; k++) { now += dt; for (const c of cars) physique(c, pilote(c, dt), dt); contacts(); } return cars.map(c => [c.nom, c.tour, c.i, Math.round(c.lat), c.tps.map(t => +t.toFixed(1)), Math.round(c.deg), c.hs]); }, get cars() { return cars; }, get mode() { return mode; }, nouvelle, keys, TP, N };
+const menu = () => { mode = 'menu'; for (const s of ['pause', 'fin']) $(s).hidden = true; $('menu').hidden = false; $('hud').hidden = true; for (const c of cars) scene.remove(c.o); cars = []; moi = null; recs(); son.maj(0, 0); ecran('accueil'); };
+const recs = () => { const b = store.get('best-' + cfg.circ, cfg.circ === 'cretes' ? store.get('best', null) : null), p = store.get('podiums', 0), C = CIRCUITS[cfg.circ]; $('cn').textContent = C.n; $('nc').textContent = C.n; $('cd').textContent = C.d; $('ng').textContent = voitDe(cfg.mod).t; $('rec').innerHTML = (b ? `Meilleur tour sur ${C.n} : <b>${fmt(b)}</b>` : `Aucun tour chronométré sur ${C.n}`) + ` · podiums : <b>${p}</b>`; };
+// écrans du menu
+const ECR = ['accueil', 'course', 'champ', 'garage', 'regl']; let ecrCour = 'accueil';
+function ecran(n) { ecrCour = n; for (const e of ECR) $('e-' + e).hidden = e !== n; if (n === 'course') { if (circ !== cfg.circ) { const nu = !!CIRCUITS[cfg.circ].neo; cfg.heure = nu ? 'nuit' : 'jour'; cfg.meteo = nu ? 'pluie' : 'sec'; presse('h', cfg.heure); presse('m', cfg.meteo); construire(cfg.circ); } } else if (mode === 'menu' && circ !== FOND) { cfg.heure = 'nuit'; cfg.meteo = 'pluie'; construire(FOND); } vitrine(n !== 'course'); recs(); const f = $('e-' + n).querySelector('button:not(.ret)'); if (f && matchMedia('(pointer:fine)').matches) f.focus({ preventScroll: true }); $('menu').scrollTop = 0; }
+document.querySelectorAll('[data-e]').forEach(b => b.onclick = () => ecran(b.dataset.e));
+const presse = (attr, val) => document.querySelectorAll(`[data-${attr}]`).forEach(x => x.setAttribute('aria-pressed', x.dataset[attr] === String(val)));
+// voiture en vitrine dans le garage
+const VLUM = (() => { const G = new THREE.Group(), k = new THREE.SpotLight(0xfff0dc, 320, 30, .7, .7, 2), r = new THREE.PointLight(0x8ab8ff, 140, 20, 2), f = new THREE.PointLight(0xffd2a0, 60, 14, 2); k.position.set(3.5, 6, 4.5); r.position.set(-3, 2.2, -4.5); f.position.set(0, 1.2, 5.5); G.add(k, k.target, r, f); return G; })();
+let VIT = null; function vitrine(on) { if (VIT) { scene.remove(VIT); VIT.remove(VLUM); VIT = null; } if (!on || !TP.length) return; const i = 40 % N, p = TP[i], t = TT[i]; VIT = voiture(cfg.col >= 0 ? COLS[cfg.col] : 0xe8261c, 0, { modNom: cfg.mod, recol: cfg.col >= 0 }); VIT.position.set(p.x, p.y, p.z); VIT.rotation.y = Math.atan2(t.x, t.z); VIT.add(VLUM); }
+// cartes des circuits : photo du jeu, tracé, ambiance
+const CARTES = [['cretes', 'Forêt · jour'], ['ville', 'Ville · jour'], ['envers', 'Forêt · sens inverse'], ['neo', 'Néons · nuit et pluie'], ['paris', 'Paris · nuit et pluie'], ['nyc', 'Manhattan · nuit et pluie']];
+function trace(cv, k) { const P = new THREE.CatmullRomCurve3(CIRCUITS[k].cp.map(q => V(q[0], 0, q[2])), true, 'centripetal').getPoints(160), xs = P.map(q => q.x), zs = P.map(q => q.z), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), sc = 100 / Math.max(x1 - x0, z1 - z0), g = cv.getContext('2d'); g.lineJoin = 'round'; g.beginPath(); P.forEach((q, j) => { const x = 64 + (q.x - (x0 + x1) / 2) * sc, y = 64 + (q.z - (z0 + z1) / 2) * sc; j ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.lineWidth = 9; g.strokeStyle = '#000a'; g.stroke(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); }
+$('cartes').innerHTML = CARTES.map(([k, a]) => `<button class="carte" data-k="${k}" aria-pressed="${k === cfg.circ}"${CIRCUITS[k].fichier && k !== 'neo' ? ' hidden' : ''}><img src="c_${k}.webp" alt="" loading="lazy" onerror="this.remove()"><canvas width="128" height="128"></canvas><span><b>${CIRCUITS[k].n}</b><i>${a}</i></span></button>`).join('');
+document.querySelectorAll('.carte').forEach(b => trace(b.querySelector('canvas'), b.dataset.k));
+document.querySelectorAll('.carte').forEach(b => { const f = CIRCUITS[b.dataset.k].fichier; if (f) import(`./${f}.js`).then(() => { b.hidden = false; CIRCUITS[b.dataset.k].ok = 1; coupes(); }).catch(() => { }); else CIRCUITS[b.dataset.k].ok = 1; });
+document.querySelectorAll('.carte').forEach(b => b.onclick = () => { cfg.circ = b.dataset.k; const nu = !!CIRCUITS[cfg.circ].neo; cfg.heure = nu ? 'nuit' : 'jour'; cfg.meteo = nu ? 'pluie' : 'sec'; presse('h', cfg.heure); presse('m', cfg.meteo); presse('k', cfg.circ); construire(cfg.circ); recs(); });
+// coupes du championnat
+const COUPES = [{ n: 'Coupe des Crêtes', d: 'Les Crêtes, le Port puis les Crêtes en sens inverse, de jour.', liste: ['cretes', 'ville', 'envers'] }, { n: 'Nuits des capitales', d: 'Néo-Port, Paris et Manhattan, de nuit sous la pluie.', liste: ['neo', 'paris', 'nyc'] }]; let coupe = 0;
+function coupes() { const L = COUPES.filter(c => c.liste.every(k => CIRCUITS[k].ok)); $('coupes').innerHTML = L.map((c, i) => `<button class="coupe" data-cup="${COUPES.indexOf(c)}" aria-pressed="${COUPES.indexOf(c) === coupe}"><div class="im">${c.liste.map(k => `<img src="c_${k}.webp" alt="" onerror="this.style.visibility='hidden'">`).join('')}</div><div class="t"><b>${c.n}</b><i>${c.d}</i></div></button>`).join(''); document.querySelectorAll('.coupe').forEach(b => b.onclick = () => { coupe = +b.dataset.cup; presse('cup', coupe); }); }
+coupes();
+$('go').onclick = () => { cfg.champ = null; nouvelle(); }; $('champ').onclick = () => { cfg.champ = { i: 0, liste: COUPES[coupe].liste.slice(), pts: {} }; nouvelle(); };
+$('again').onclick = nouvelle; $('rst').onclick = nouvelle; $('rep').onclick = reprendre; $('quit').onclick = menu; $('fm').onclick = menu;
+document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { qualite(+b.dataset.q); presse('q', QUAL); }); qualite(QUAL); presse('q', QUAL);
+document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { cfg.heure = b.dataset.h; presse('h', cfg.heure); meteo(); });
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { cfg.meteo = b.dataset.m; presse('m', cfg.meteo); meteo(); });
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { cfg.tours = +b.dataset.t; presse('t', cfg.tours); });
+document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { cfg.diff = +b.dataset.d; presse('d', cfg.diff); });
+document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { cfg.manuelle = b.dataset.b === '1'; store.set('manuelle', cfg.manuelle); presse('b', +cfg.manuelle); }); presse('b', +cfg.manuelle);
+document.querySelectorAll('[data-v2]').forEach(b => b.onclick = () => { camMode = +b.dataset.v2; try { localStorage.setItem('rf-vue', camMode); } catch { } presse('v2', camMode); }); presse('v2', camMode);
+// garage : liste des voitures avec leur fiche, couleur d'origine ou peinture
+const barre = x => `<u><s style="width:${Math.round(clamp((x - .9) / .18, .08, 1) * 100)}%"></s></u>`;
+function garage() { const dispo = VOIT.filter(v => !MODS.length || MODS.some(m => m.nom === v.nom)); if (!dispo.some(v => v.nom === cfg.mod)) cfg.mod = dispo[0].nom;
+  $('vlist').innerHTML = dispo.map(v => `<button class="vc" data-vn="${v.nom}" aria-pressed="${v.nom === cfg.mod}"><b>${v.t}</b><span class="st"><span>Vitesse${barre(v.st[0])}</span><span>Accélération${barre(v.st[1])}</span><span>Tenue${barre(v.st[2])}</span></span></button>`).join('');
+  document.querySelectorAll('.vc').forEach(b => b.onclick = () => { cfg.mod = b.dataset.vn; store.set('mod', cfg.mod); presse('vn', cfg.mod); fiche(); if (ecrCour === 'garage') vitrine(true); }); fiche(); }
+const fiche = () => { const v = voitDe(cfg.mod); $('gn').textContent = v.t; $('gd').textContent = v.d; recs(); };
+$('cols').innerHTML = `<button class="sw orig" data-c="-1" aria-label="Livrée d'origine" title="Livrée d'origine" aria-pressed="${cfg.col < 0}"></button>` + COLS.map((c, i) => `<button class="sw" data-c="${i}" aria-label="Couleur ${i + 1}" aria-pressed="${i === cfg.col}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('');
+document.querySelectorAll('.sw').forEach(b => b.onclick = () => { cfg.col = +b.dataset.c; store.set('col2', cfg.col); presse('c', cfg.col); if (ecrCour === 'garage') vitrine(true); });
+garage(); modsPrets.then(garage);
+recs(); window.RUNFAST = window.APEX = { ecran, gar: () => GAREES.map(g => [g.x, g.z, g.yaw, !!g.van]), sim(n, dt = 1 / 30) { if (mode === 'depart') { $('feu').textContent = ''; mode = 'course'; t0 = now; for (const c of cars) c.tdeb = now; } for (let k = 0; k < n; k++) { now += dt; for (const c of cars) physique(c, pilote(c, dt), dt); contacts(); } return cars.map(c => [c.nom, c.tour, c.i, Math.round(c.lat), c.tps.map(t => +t.toFixed(1)), Math.round(c.deg), c.hs]); }, get cars() { return cars; }, get mode() { return mode; }, nouvelle, keys, TP, N };
 }
 </script>
 </body></html>
