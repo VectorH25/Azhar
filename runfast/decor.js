@@ -6,7 +6,7 @@ import FAC from './d_fac.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const toile = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(...rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const SPONSORS = [['RUNFAST', '#e8261c', '#fff'], ['VELOCE', '#111', '#f5c400'], ['KORA PNEUS', '#1a4fa0', '#fff'], ['ATLAS HUILES', '#f4f1ea', '#c81d25'], ['NOVA', '#0b7a4b', '#fff'], ['MISTRAL', '#fff', '#1a4fa0'], ['ORION', '#2b2140', '#f0c8ff'], ['AZUR', '#0e8fd6', '#fff']];
-let T = null;
+let T = null; const NEONS_DEF = [['ラーメン', '#ff3b6b'], ['居酒屋', '#ffb02e'], ['カラオケ', '#3be8ff'], ['寿司', '#ff4d2e'], ['HÔTEL', '#7dff6b'], ['BAR', '#ff3bd8'], ['CINÉMA', '#ffe23b'], ['薬', '#3bff9a'], ['PIZZA', '#ff6a3b'], ['CAFÉ', '#5ab0ff'], ['ホテル', '#c07bff'], ['TABAC', '#ff3b3b']], NEON_COL = NEONS_DEF.map(x => x[1]);
 function textures(TXA) {
   if (T) return T;
   const pub = toile(2048, 128, (g, w, h) => { const n = SPONSORS.length, bw = w / n; SPONSORS.forEach(([t, f, c], i) => { g.fillStyle = f; g.fillRect(i * bw, 0, bw, h); g.fillStyle = c; g.font = 'bold 70px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, i * bw + bw / 2, h / 2 + 4); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(i * bw, h - 8, bw, 8); }); });
@@ -19,7 +19,7 @@ function textures(TXA) {
     g.fillStyle = '#cfc8bb'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2; i++) { const x = i * 256; g.fillStyle = '#3a3a3a'; g.fillRect(x + 8, 40, 240, 26); g.fillStyle = '#f4f1ea'; g.font = 'bold 21px Georgia, serif'; g.textAlign = 'center'; g.fillText(noms[i], x + 128, 61);
       for (let s = 0; s < 8; s++) { g.fillStyle = s % 2 ? coul[0] : coul[1]; g.beginPath(); g.moveTo(x + 8 + s * 30, 70); g.lineTo(x + 38 + s * 30, 70); g.lineTo(x + 41 + s * 30, 108); g.lineTo(x + 5 + s * 30, 108); g.fill(); }
       const v = g.createLinearGradient(0, 112, 0, h); v.addColorStop(0, '#1d2630'); v.addColorStop(.5, '#3c4a57'); v.addColorStop(1, '#151b22'); g.fillStyle = v; g.fillRect(x + 14, 114, 150, h - 124); g.fillStyle = 'rgba(255,240,200,.25)'; for (let j = 0; j < 5; j++) g.fillRect(x + 22 + j * 28, 200 + (j % 2) * 30, 18, 50); g.fillStyle = '#4a3122'; g.fillRect(x + 176, 120, 66, h - 120); g.fillStyle = '#c9a04a'; g.fillRect(x + 230, 220, 5, 14); g.strokeStyle = '#2a2a2a'; g.lineWidth = 6; g.strokeRect(x + 14, 114, 150, h - 124); } }));
-  const NEONS = [['ラーメン', '#ff3b6b'], ['居酒屋', '#ffb02e'], ['カラオケ', '#3be8ff'], ['寿司', '#ff4d2e'], ['HÔTEL', '#7dff6b'], ['BAR', '#ff3bd8'], ['CINÉMA', '#ffe23b'], ['薬', '#3bff9a'], ['PIZZA', '#ff6a3b'], ['CAFÉ', '#5ab0ff'], ['ホテル', '#c07bff'], ['TABAC', '#ff3b3b']];
+  const NEONS = NEONS_DEF; const _ = [['ラーメン', '#ff3b6b'], ['居酒屋', '#ffb02e'], ['カラオケ', '#3be8ff'], ['寿司', '#ff4d2e'], ['HÔTEL', '#7dff6b'], ['BAR', '#ff3bd8'], ['CINÉMA', '#ffe23b'], ['薬', '#3bff9a'], ['PIZZA', '#ff6a3b'], ['CAFÉ', '#5ab0ff'], ['ホテル', '#c07bff'], ['TABAC', '#ff3b3b']];
   const neons = NEONS.map(([txt, col]) => toile(128, 384, (g, w, h) => { g.fillStyle = '#0d0e12'; g.fillRect(0, 0, w, h); g.strokeStyle = col; g.lineWidth = 5; g.shadowColor = col; g.shadowBlur = 14; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
     const ch = [...txt], fs = Math.min(64, (h - 50) / ch.length); g.font = `bold ${fs}px "Noto Sans JP", "Yu Gothic", "Meiryo", Arial, sans-serif`; ch.forEach((c, i) => { g.shadowBlur = 18; g.fillStyle = col; g.fillText(c, w / 2, 30 + fs / 2 + i * fs * 1.05); g.shadowBlur = 0; g.fillStyle = '#fff8'; g.fillText(c, w / 2, 30 + fs / 2 + i * fs * 1.05); }); }));
   const vitrines = [0, 1, 2, 3].map(k => toile(512, 336, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2; i++) { const x = i * 256; g.fillStyle = '#ffd9a0'; g.fillRect(x + 14, 114, 150, h - 124); g.fillStyle = '#fff3e0'; g.fillRect(x + 8, 40, 240, 26); g.fillStyle = '#8a5a30'; g.fillRect(x + 186, 130, 46, h - 140); } }));
@@ -88,13 +88,13 @@ export function stands(TXA, L = 110) {
 }
 // --- ville : immeubles aux façades photo, rez-de-chaussée commerçant, corniches, toits encombrés
 export function ville(ctx) {
-  const { TP, TN, TT, N, SEG, HW, libre, piste, TXA } = ctx, { m } = textures(TXA), lb = lot(), M4 = new THREE.Matrix4(), rot = new THREE.Matrix4();
+  const LU = ctx.lumieres = []; const { TP, TN, TT, N, SEG, HW, libre, piste, TXA } = ctx, { m } = textures(TXA), lb = lot(), M4 = new THREE.Matrix4(), rot = new THREE.Matrix4();
   let nb = 0; for (const s of [1, -1]) { let i = 0; while (i < N) { const fl = 2 + Math.floor(Math.random() * 6), Lb = 3.2 * (4 + Math.floor(Math.random() * 4)), D = 11 + Math.random() * 7, Hb = 4.2 + 3.2 * fl, ic = (i + Math.round(Lb / 2 / SEG)) % N;
       const p = TP[ic], n = TN[ic], t = TT[ic], o = HW + 4.2 + D / 2 + Math.random() * .25, x = p.x + n.x * o * s, z = p.z + n.z * o * s;
       if (libre(x, z, HW + 4 + Math.max(D, Lb) * .42)) { rot.makeRotationY(Math.atan2(t.x, t.z)); M4.copy(rot).setPosition(x, 0, z); const f = nb % m.facs.length, b = (nb * 7 + 3) % 4;
         const add = (mat, g) => { g.applyMatrix4(M4); lb.add(mat, sansIndex(g)); };
-        add(m.boutiques[b], cotes(D, Lb, 0, 4.2, 6.4, 4.2)); add(m.facs[f], cotes(D, Lb, 4.2, Hb, 6.4, 6.4)); add(m.beton, boite(D + .5, .45, Lb + .5, 0, Hb + .1, 0)); add(m.beton, boite(D + .25, .25, Lb + .25, 0, 4.25, 0)); add(m.toitImm, new THREE.PlaneGeometry(D, Lb).rotateX(-Math.PI / 2).translate(0, Hb + .34, 0));
-        for (let q = 0, nq = 1 + Math.floor(Math.random() * 2.6); q < nq; q++) { const nz = (Math.random() - .5) * (Lb - 3), sh = 3.6 + Math.random() * 2.4, hy = 4.8 + Math.random() * Math.max(.5, Hb - 6 - sh), k = Math.floor(Math.random() * m.neons.length), fx = -s * (D / 2 + .95); add(m.neons[k], boite(1.4, sh, .14, fx, hy + sh / 2, nz)); add(m.acierF, boite(.5, .08, .08, fx + s * .95, hy + sh - .2, nz)); add(m.acierF, boite(.5, .08, .08, fx + s * .95, hy + .2, nz)); }
+        add(m.boutiques[b], cotes(D, Lb, 0, 4.2, 6.4, 4.2)); LU.push({ p: V(-s * (D / 2 + 1.5), 2.6, 0).applyMatrix4(M4), c: new THREE.Color(0xffc890), i: 9 }); add(m.facs[f], cotes(D, Lb, 4.2, Hb, 6.4, 6.4)); add(m.beton, boite(D + .5, .45, Lb + .5, 0, Hb + .1, 0)); add(m.beton, boite(D + .25, .25, Lb + .25, 0, 4.25, 0)); add(m.toitImm, new THREE.PlaneGeometry(D, Lb).rotateX(-Math.PI / 2).translate(0, Hb + .34, 0));
+        for (let q = 0, nq = 1 + Math.floor(Math.random() * 2.6); q < nq; q++) { const nz = (Math.random() - .5) * (Lb - 3), sh = 3.6 + Math.random() * 2.4, hy = 4.8 + Math.random() * Math.max(.5, Hb - 6 - sh), k = Math.floor(Math.random() * m.neons.length), fx = -s * (D / 2 + .95); add(m.neons[k], boite(1.4, sh, .14, fx, hy + sh / 2, nz)); LU.push({ p: V(fx, hy + sh / 2, nz).applyMatrix4(M4), c: new THREE.Color(NEON_COL[k]), i: 14 }); add(m.acierF, boite(.5, .08, .08, fx + s * .95, hy + sh - .2, nz)); add(m.acierF, boite(.5, .08, .08, fx + s * .95, hy + .2, nz)); }
         for (let q = 0; q < 2; q++) add(m.betonF, boite(1.4 + Math.random() * 2, 1 + Math.random() * 1.6, 1.4 + Math.random() * 2, (Math.random() - .5) * D * .6, Hb + 1, (Math.random() - .5) * Lb * .6)); nb++; }
       i += Math.max(3, Math.round(Lb / SEG)); } }
   lb.sortie(piste);
@@ -102,7 +102,7 @@ export function ville(ctx) {
   const lg = mergeGeometries([sansIndex(new THREE.CylinderGeometry(.07, .11, 7.5, 8).translate(0, 3.75, 0)), sansIndex(boite(.08, .08, 1.6, 0, 7.45, -.75)), sansIndex(boite(.36, .16, .7, 0, 7.35, -1.45))]), L = new THREE.InstancedMesh(lg, m.lampe, 500);
   const tg = boite(.3, .04, .6, 0, 7.26, -1.45), Lt = new THREE.InstancedMesh(tg, m.lampeTete, 500), M = new THREE.Matrix4(); let j = 0;
   for (let i = 0; i < N && j < 500; i += 16) for (const s of [1, -1]) { const p = TP[i], n = TN[i]; M.makeRotationY(Math.atan2(n.x * s, n.z * s)).setPosition(p.x + n.x * (HW + 3.4) * s, .14, p.z + n.z * (HW + 3.4) * s); L.setMatrixAt(j, M); Lt.setMatrixAt(j, M); j++; }
-  L.count = Lt.count = j; L.castShadow = true; piste.add(L, Lt); pietons(ctx, HW + 1.2, 200);
+  L.count = Lt.count = j; L.castShadow = true; piste.add(L, Lt); pietons(ctx, HW + 1.2, 200); for (let k = 0; k < j; k++) { L.getMatrixAt(k, M); LU.push({ p: V(0, 6.2, -1.45).applyMatrix4(M), c: new THREE.Color(0xffd6a0), i: 30 }); }
   const CO = new THREE.InstancedMesh(coneG(2.6, 7.1), CONE, j); for (let k = 0; k < j; k++) { L.getMatrixAt(k, M); const p = V().setFromMatrixPosition(M), dir = V(0, 0, -1).transformDirection(M); M.makeTranslation(p.x + dir.x * 1.45, 7.22, p.z + dir.z * 1.45); CO.setMatrixAt(k, M); } CO.layers.set(1); CO.renderOrder = 3; piste.add(CO);
   const H = new THREE.InstancedMesh(new THREE.PlaneGeometry(10, 10).rotateX(-Math.PI / 2), m.halo, j); for (let k = 0; k < j; k++) { L.getMatrixAt(k, M); const p = V().setFromMatrixPosition(M), dir = V(0, 0, -1).transformDirection(M); M.makeTranslation(p.x + dir.x * 1.6, .06, p.z + dir.z * 1.6); H.setMatrixAt(k, M); } H.layers.set(1); H.renderOrder = 2; piste.add(H);
   ctx.nuit = n => { m.lampeTete.emissiveIntensity = n ? 9 : 0; m.halo.opacity = n ? .55 : 0; m.boutiques.forEach(b => b.emissiveIntensity = n ? .32 : 0); m.neons.forEach(b => b.emissiveIntensity = n ? 7 : .5); m.facs.forEach(f => { f.color.setScalar(n ? .5 : 1); f.emissiveIntensity = n ? 2.2 : 0; }); };
@@ -150,18 +150,43 @@ export function pietons(ctx, off, n = 260) {
     A.setMatrixAt(k, M); B.setMatrixAt(k, M); C2.setMatrixAt(k, M); A.setColorAt(k, c.set(hab[k % hab.length])); B.setColorAt(k, c.set(par[(k * 3) % par.length])); k++; }
   A.count = B.count = C2.count = k; A.castShadow = B.castShadow = true; piste.add(A, B, C2);
 }
+// --- mobilier urbain : distributeurs éclairés, poubelles, vélos, plots, abribus
+function mobilier(ctx, D) {
+  const { TP, TN, TT, N, HW, piste, TXA } = ctx, { m } = textures(TXA), M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = V(0, 1, 0), LU = ctx.lumieres || [];
+  const distT = toile(256, 448, (g, w, h) => { g.fillStyle = '#e8ecef'; g.fillRect(0, 0, w, h); g.fillStyle = '#c81d25'; g.fillRect(0, 0, w, 60); g.fillStyle = '#fff'; g.font = 'bold 34px Arial'; g.fillText('DRINKS', 52, 44); for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { g.fillStyle = ['#c81d25', '#1a4fa0', '#e8b417', '#2f8f5a', '#f2f2ee', '#ff6a3b'][(r * 5 + c) % 6]; g.fillRect(18 + c * 46, 80 + r * 62, 30, 46); g.fillStyle = '#333'; g.fillRect(18 + c * 46, 128 + r * 62, 30, 6); } g.fillStyle = '#1b1d22'; g.fillRect(30, 350, 196, 70); });
+  const mDist = new THREE.MeshStandardMaterial({ map: distT, emissiveMap: distT, emissive: 0xffffff, emissiveIntensity: 1.4, roughness: .4 }), mDistC = new THREE.MeshStandardMaterial({ color: 0xd8dde2, roughness: .4, metalness: .3 });
+  const parts = { dist: [], distC: [], pou: [], plot: [], velo: [], abri: [], abriV: [] };
+  const met = (L, g, M4) => { const c = g.clone(); c.applyMatrix4(M4); L.push(sansIndex(c)); };
+  const gD = boite(1, 1.85, .8, 0, .925, 0), gDf = new THREE.PlaneGeometry(.92, 1.6).translate(0, 1, -.405).rotateY(Math.PI), gP = new THREE.CylinderGeometry(.28, .25, .95, 10).translate(0, .475, 0), gPl = new THREE.CylinderGeometry(.07, .07, .9, 8).translate(0, .45, 0);
+  const gV = mergeGeometries([sansIndex(new THREE.TorusGeometry(.33, .03, 6, 16).rotateY(Math.PI / 2).translate(0, .33, -.52)), sansIndex(new THREE.TorusGeometry(.33, .03, 6, 16).rotateY(Math.PI / 2).translate(0, .33, .52)), sansIndex(boite(.04, .04, 1.0, 0, .62, 0)), sansIndex(boite(.04, .55, .04, 0, .6, -.2)), sansIndex(boite(.5, .04, .04, 0, 1.0, .45))]);
+  const gA = mergeGeometries([sansIndex(boite(3.6, .1, 1.6, 0, 2.6, 0)), sansIndex(boite(.08, 2.6, .08, -1.75, 1.3, .75)), sansIndex(boite(.08, 2.6, .08, 1.75, 1.3, .75)), sansIndex(boite(3.4, .45, .5, 0, .45, .55))]), gAv = boite(3.4, 2.2, .05, 0, 1.35, .78);
+  for (let i = 5; i < N; i += 11) for (const s of [1, -1]) { const p = TP[i], n = TN[i], t = TT[i], r = Math.random(); const at = (o, rotY = 0) => { M.compose(V(p.x + n.x * o * s, .15, p.z + n.z * o * s), q.setFromAxisAngle(Y, Math.atan2(t.x, t.z) + rotY), V(1, 1, 1)); return M; };
+    if (r < .22) { const M4 = at(HW + 4.6, s > 0 ? -Math.PI / 2 : Math.PI / 2).clone(); met(parts.distC, gD, M4); met(parts.dist, gDf, M4); LU.push({ p: V(0, 1.2, -1).applyMatrix4(M4), c: new THREE.Color(0xe8f0ff), i: 5 }); }
+    else if (r < .45) met(parts.pou, gP, at(HW + .7));
+    else if (r < .62) for (let k = 0; k < 3; k++) met(parts.velo, gV, at(HW + 4.2 - k * .05, .35 + k * .05).clone().multiply(new THREE.Matrix4().makeTranslation(k * .7 - .7, 0, 0)));
+    else if (r < .7) { const M4 = at(HW + 3.6, s > 0 ? Math.PI / 2 : -Math.PI / 2).clone(); met(parts.abri, gA, M4); met(parts.abriV, gAv, M4); }
+    if (i % 22 === 5) for (let k = -2; k <= 2; k++) met(parts.plot, gPl, at(HW + .45).clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, k * 1.4))); }
+  const mat = { dist: mDist, distC: mDistC, pou: m.lampe, plot: m.acierF, velo: m.acierF, abri: m.acierF, abriV: new THREE.MeshPhysicalMaterial({ color: 0xaab8c4, transparent: true, opacity: .35, roughness: .05, metalness: .1 }) };
+  for (const [k, L] of Object.entries(parts)) if (L.length) { const me = new THREE.Mesh(mergeGeometries(L), mat[k]); me.castShadow = k !== 'abriV'; me.receiveShadow = true; piste.add(me); }
+  ctx.mobNuit = n => { mDist.emissiveIntensity = n ? 1.6 : .2; };
+  // voitures garées le long du trottoir : obstacles réels (collisions)
+  ctx.garees = []; const TK = ctx.TK; for (let i = 60; i < N; i += 55) for (const s of [1, -1]) { if (Math.random() < .45) continue; let droit = true; for (let j = -40; j <= 40; j += 4) if (TK[(i + j + N) % N] > .003) { droit = false; break; } if (!droit) continue; const p = TP[i], n = TN[i], t = TT[i], o = HW - 1.1; ctx.garees.push({ i, s, x: p.x + n.x * o * s, z: p.z + n.z * o * s, yaw: Math.atan2(t.x, t.z) + (Math.random() < .5 ? 0 : Math.PI), col: [0x1b1d22, 0xd9dde3, 0x5b5f66, 0x2b3a55, 0x7a1f1f, 0xe9e6df][Math.floor(Math.random() * 6)] }); }
+}
 // ---------- Néo-Port : boulevard de nuit d'après les images Gemini (façades entières, néons, cerisiers, panorama) ----------
 const VILLES = {}; const chargeV = f => VILLES[f] ||= import(`./${f}.js`).then(m => m.default).catch(() => null);
 export async function neo(ctx, fichier = 'd_gem') { const D = await chargeV(fichier); if (D) rueNuit(ctx, D); }
-function rueNuit(ctx, D) { const { TP, TN, TT, N, SEG, HW, libre, piste, TXA, cx, cz } = ctx, { m } = textures(TXA), lb = lot(), M4 = new THREE.Matrix4(), rot = new THREE.Matrix4(), M = new THREE.Matrix4();
+function rueNuit(ctx, D) { const LU = ctx.lumieres = []; const CELL = [0xff3b9a, 0x3be8ff, 0xffd23b, 0x3bff7a, 0xff3b3b, 0xb05bff, 0xff8a2e, 0x3b7bff]; const { TP, TN, TT, N, SEG, HW, libre, piste, TXA, cx, cz } = ctx, { m } = textures(TXA), lb = lot(), M4 = new THREE.Matrix4(), rot = new THREE.Matrix4(), M = new THREE.Matrix4();
   const tx = (src, srgb = true) => { const t = new THREE.TextureLoader().load(src); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; return t; };
   const facs = D.facs.map((s, k) => new THREE.MeshStandardMaterial({ map: tx(s), emissiveMap: tx(D.facsE[k]), emissive: 0xffffff, emissiveIntensity: 2.4, roughness: .7, envMapIntensity: .3 }));
   const cotesM = new THREE.MeshStandardMaterial({ color: 0x2a2c31, map: TXA.beton, roughness: .9, envMapIntensity: .3 });
   // immeubles : la façade Gemini entière sur la face qui donne sur la rue
+  const AWN = [0x8a1f1f, 0x1f3f6a, 0x2f5d3a, 0x6b4a1f, 0x3a3a3a, 0xc9b27a].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .85, side: 2, envMapIntensity: .3 }));
   let nb = 0; for (const s of [1, -1]) { let i = 0; while (i < N) { const W = 13 + Math.random() * 5, H = W * (1 + Math.random() * .15), Dp = 12 + Math.random() * 6, ic = (i + Math.round(W / 2 / SEG)) % N, p = TP[ic], n = TN[ic], t = TT[ic], o = HW + 5.2 + Dp / 2, x = p.x + n.x * o * s, z = p.z + n.z * o * s;
       if (libre(x, z, HW + 5 + Math.max(W, Dp) * .42)) { rot.makeRotationY(Math.atan2(t.x, t.z)); M4.copy(rot).setPosition(x, 0, z); const f = facs[nb % facs.length];
         const fr = new THREE.PlaneGeometry(W, H).translate(0, H / 2, 0).rotateY(-s * Math.PI / 2).translate(-s * (Dp / 2 + .06), 0, 0); fr.applyMatrix4(M4); lb.add(f, sansIndex(fr));
-        const c = cotes(Dp, W, 0, H, 6, 6); c.applyMatrix4(M4); lb.add(cotesM, sansIndex(c)); const tp = new THREE.PlaneGeometry(Dp, W).rotateX(-Math.PI / 2).translate(0, H, 0); tp.applyMatrix4(M4); lb.add(cotesM, sansIndex(tp)); nb++; }
+        if (Math.random() < .7) { const aw = W * (.45 + Math.random() * .4), ay = H * .205, k = Math.floor(Math.random() * AWN.length), g = boite(aw, .08, 1.5, 0, 0, 0); g.rotateX(.32); g.rotateY(-s * Math.PI / 2); g.translate(-s * (Dp / 2 + .8), ay, (Math.random() - .5) * (W - aw)); g.applyMatrix4(M4); lb.add(AWN[k], sansIndex(g)); }
+        LU.push({ p: V(-s * (Dp / 2 + 1.6), 2.8, 0).applyMatrix4(M4), c: new THREE.Color(0xffc68a), i: 10 });
+        const c = cotes(Dp, W, 0, H, Dp * 1.4, H); c.applyMatrix4(M4); lb.add(f, sansIndex(c)); const tp = new THREE.PlaneGeometry(Dp, W).rotateX(-Math.PI / 2).translate(0, H, 0); tp.applyMatrix4(M4); lb.add(cotesM, sansIndex(tp)); nb++; }
       i += Math.max(4, Math.round((W + .3) / SEG)); } }
   lb.sortie(piste);
   // arbres (cerisiers et feuillus) sur les trottoirs, poteaux électriques et câbles, feux tricolores
@@ -185,13 +210,13 @@ function rueNuit(ctx, D) { const { TP, TN, TT, N, SEG, HW, libre, piste, TXA, cx
   if (D.neons) { const t = tx(D.neons), nm = new THREE.MeshStandardMaterial({ color: 0x000000, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 5, roughness: .4 }), L = [];
     for (let i = 3; i < N; i += 9) for (const s of [1, -1]) { if (Math.random() < .35) continue; const p = TP[i], n = TN[i], t2 = TT[i], o = HW + 4.4, cell = Math.floor(Math.random() * 8), cu = cell % 4, cv = Math.floor(cell / 4), hh = 3.4 + Math.random() * 2.5, y0 = 3.5 + Math.random() * 6;
       const g = new THREE.BoxGeometry(.12, hh, 1.1), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (cu + .08 + uv.getX(k) * .84) / 4, 1 - (cv + .04 + (1 - uv.getY(k)) * .92) / 2); g.rotateY(Math.PI / 2).translate(0, y0 + hh / 2, 0);
-      rot.makeRotationY(Math.atan2(t2.x, t2.z)); g.applyMatrix4(rot); g.translate(p.x + n.x * o * s, 0, p.z + n.z * o * s); L.push(sansIndex(g)); }
+      rot.makeRotationY(Math.atan2(t2.x, t2.z)); g.applyMatrix4(rot); g.translate(p.x + n.x * o * s, 0, p.z + n.z * o * s); L.push(sansIndex(g)); LU.push({ p: V(p.x + n.x * (o - .8) * s, y0 + hh / 2, p.z + n.z * (o - .8) * s), c: new THREE.Color(CELL[cell]), i: 16 }); }
     if (L.length) { const me = new THREE.Mesh(mergeGeometries(L), nm); piste.add(me); } ctx.neonsNeo = nm; }
   // lampadaires à crosse et halos sur la chaussée
   { const lg = mergeGeometries([sansIndex(new THREE.CylinderGeometry(.08, .12, 8, 8).translate(0, 4, 0)), sansIndex(boite(.08, .08, 2.2, 0, 7.95, -1.05)), sansIndex(boite(.4, .16, .8, 0, 7.85, -2.0))]), L = new THREE.InstancedMesh(lg, m.lampe, 300), Lt = new THREE.InstancedMesh(boite(.34, .04, .7, 0, 7.76, -2.0), m.lampeTete, 300), H = new THREE.InstancedMesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), m.halo, 300); let j = 0;
     for (let i = 10; i < N && j < 300; i += 24) for (const s of [1, -1]) { const p = TP[i], n = TN[i]; M.makeRotationY(Math.atan2(n.x * s, n.z * s)).setPosition(p.x + n.x * (HW + .9) * s, .15, p.z + n.z * (HW + .9) * s); L.setMatrixAt(j, M); Lt.setMatrixAt(j, M); M.makeTranslation(p.x + n.x * (HW - 1.2) * s, .06, p.z + n.z * (HW - 1.2) * s); H.setMatrixAt(j, M); j++; }
-    L.count = Lt.count = H.count = j; L.castShadow = true; H.layers.set(1); H.renderOrder = 2; piste.add(L, Lt, H);
+    L.count = Lt.count = H.count = j; L.castShadow = true; H.layers.set(1); H.renderOrder = 2; piste.add(L, Lt, H); for (let k = 0; k < j; k++) { L.getMatrixAt(k, M); LU.push({ p: V(0, 6.6, -2).applyMatrix4(M), c: new THREE.Color(0xffd6a0), i: 34 }); }
     const CO = new THREE.InstancedMesh(coneG(3, 7.6), CONE, j); for (let k = 0; k < j; k++) { L.getMatrixAt(k, M); const p = V().setFromMatrixPosition(M), dir = V(0, 0, -1).transformDirection(M); M.makeTranslation(p.x + dir.x * 2, 7.72, p.z + dir.z * 2); CO.setMatrixAt(k, M); } CO.layers.set(1); CO.renderOrder = 3; piste.add(CO); }
-  pietons(ctx, HW + 2.2); ctx.vapeur = []; for (let i = 30; i < N; i += 150) { const p = TP[i], n = TN[i], o = (Math.random() - .5) * HW * 1.4; ctx.vapeur.push([p.x + n.x * o, p.z + n.z * o]); }
-  ctx.neoNuit = n => { m.lampeTete.emissiveIntensity = n ? 9 : 0; m.halo.opacity = n ? .26 : 0; facs.forEach(f => { f.emissiveIntensity = n ? 2.2 : .1; f.color.setScalar(n ? .9 : 1); }); if (ctx.neonsNeo) ctx.neonsNeo.emissiveIntensity = n ? 5 : .6; };
+  pietons(ctx, HW + 2.2); mobilier(ctx, D); ctx.vapeur = []; for (let i = 30; i < N; i += 150) { const p = TP[i], n = TN[i], o = (Math.random() - .5) * HW * 1.4; ctx.vapeur.push([p.x + n.x * o, p.z + n.z * o]); }
+  ctx.neoNuit = n => { if (ctx.mobNuit) ctx.mobNuit(n); m.lampeTete.emissiveIntensity = n ? 9 : 0; m.halo.opacity = n ? .26 : 0; facs.forEach(f => { f.emissiveIntensity = n ? 2.2 : .1; f.color.setScalar(n ? .9 : 1); }); if (ctx.neonsNeo) ctx.neonsNeo.emissiveIntensity = n ? 5 : .6; };
 }
