@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><body style="margin:0"><div id="go" hidden></div><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// planche de contrôle du kit AZHAR (outil de développement)
+import * as THREE from 'three';
+
+import { chargeKit } from '../js/kitaz.js';
+
+const parts = await chargeKit(); const ren = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); ren.setSize(1600, 900); ren.toneMapping = THREE.ACESFilmicToneMapping;
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x9aa8b4); sc.add(new THREE.HemisphereLight(0xdde8ff, 0x806040, 1.4)); const s = new THREE.DirectionalLight(0xfff0d8, 3); s.position.set(-4, 6, 8); sc.add(s);
+const cam = new THREE.PerspectiveCamera(30, 16 / 9, .1, 200); const noms = Object.keys(parts); const cols = 7;
+
+noms.forEach((n, i) => { const g = new THREE.Group(); for (const [m, geo] of Object.entries(parts[n])) g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: { az_pise: 0xe0c0a0, az_pierre: 0xe8dcc8, az_bois: 0x7a5034, az_zellige: 0x4f7a78, az_fer: 0x2a2622, az_laiton: 0xa08458, az_vitre: 0x1a232a, az_ombre: 0x140e0a, az_cuivre: 0x6f9a92, az_terre: 0xb86a44, az_treillis: 0x8a6446, az_lueur: 0xffc080 }[m] ?? 0xff00ff, roughness: .7, side: 2 })));
+  const b = new THREE.Box3().setFromObject(g), sz = b.getSize(new THREE.Vector3()), k = 1.6 / Math.max(sz.x, sz.y, sz.z, .01); g.scale.setScalar(k); const c = b.getCenter(new THREE.Vector3()).multiplyScalar(k);
+  g.position.set((i % cols) * 2.2 - c.x, -Math.floor(i / cols) * 2.2 - c.y, -c.z); g.rotation.y = -.5; sc.add(g); });
+const rows = Math.ceil(noms.length / cols); cam.position.set((cols - 1) * 1.1, -(rows - 1) * 1.1, 17); cam.lookAt((cols - 1) * 1.1, -(rows - 1) * 1.1, 0);
+ren.render(sc, cam); window.KV = noms; document.getElementById('go').hidden = false;
+</script></body></html>
